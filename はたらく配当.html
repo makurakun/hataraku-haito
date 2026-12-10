@@ -173,6 +173,8 @@ body.hasbar{padding-bottom:100px}
 .ed input{padding:8px}
 .mini{background:none;border:none;color:var(--gold-dark);font:inherit;font-size:.95rem;padding:10px 6px;min-height:48px;cursor:pointer;text-decoration:underline}
 .src{font-size:.7rem;color:var(--mute);margin-top:2px}
+.donut{padding:10px 6px 10px}.pmodes{display:flex;gap:4px;background:var(--panel-alt);border-radius:10px;padding:4px;margin:0 6px 4px}.pmodes button{flex:1;font:inherit;font-size:.9rem;font-weight:700;border:none;background:none;color:var(--mute);border-radius:8px;min-height:38px;cursor:pointer}.pmodes button[aria-pressed="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+#pDonut svg{display:block;width:100%;height:auto}.pother{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 8px}.pother .num{min-width:3.4em;text-align:center}.pstep{font:inherit;font-weight:700;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel-alt);color:var(--gold);cursor:pointer;font-size:1.1rem}
 .scene{position:relative}.sign{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:1;display:flex;align-items:center;gap:6px;white-space:nowrap;background:#1f2d4f;color:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #1f2d4f,0 3px 0 2px rgba(0,0,0,.25);border-radius:6px;padding:2px 12px 2px 10px;font-family:var(--dot);font-size:1rem;line-height:1.5;letter-spacing:.08em;pointer-events:none}.sign canvas{width:18px!important;height:18px!important;flex:none;image-rendering:pixelated}
 a.linkbtn{text-decoration:none;box-sizing:border-box}a.linkbtn:focus-visible{outline:3px solid var(--good);outline-offset:2px}
 .src.old{color:var(--warn);font-weight:700}
@@ -375,7 +377,9 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
     <div class="bar"><button class="back" id="portBack" type="button">‹ 戻る</button></div>
     <h1>資産の内訳</h1>
     <div class="hero"><div class="stats"><div><div class="lbl">評価額</div><div class="big num" id="pValue"></div></div><div><div class="lbl">含み損益（率）</div><div class="mid num" id="pGain"></div><div class="gain num" id="pGainPct"></div></div></div></div>
-    <div class="chart"><div class="lbl" style="padding:0 8px">職場（業種）ごとの割合</div><div class="pie" id="pie"></div></div>
+    <div class="chart donut"><div class="pmodes" id="pModes" role="group" aria-label="内訳の分け方"><button type="button" data-m="stock">個別</button><button type="button" data-m="sector">業種</button><button type="button" data-m="acct">口座</button></div>
+      <div id="pDonut"></div>
+      <div class="pother"><span class="s">［その他］にまとめる基準</span><button type="button" class="pstep" id="pOthMinus" aria-label="基準を下げる">−</button><span class="num" id="pOthVal"></span><button type="button" class="pstep" id="pOthPlus" aria-label="基準を上げる">＋</button></div></div>
     <div class="cell" id="pLegend"></div>
     <h2>資産の推移</h2>
     <div class="chart" id="hChart"></div>
@@ -1438,14 +1442,62 @@ $("rForm").addEventListener("submit",e=>{e.preventDefault();const s=stocks.find(
   if(!saveRecv()){recv.pop();return er.textContent="保存できませんでした。ブラウザの保存容量がいっぱいかもしれません。"}
   er.textContent="";$("rAmt").value="";renderCal();renderGrowth();celebrate(am)});
 $("calBtn").onclick=()=>{renderCal();show("cal")};$("calBack").onclick=()=>show("home");
+
+/* 資産の内訳：ドーナツグラフ（個別・業種・口座）。小さい割合は［その他］にまとめる */
+let pMode="stock",pOth=2;try{const m=localStorage.getItem("hataraku-pmode");if(m)pMode=m;const o=parseFloat(localStorage.getItem("hataraku-poth"));if(o>=0&&o<=10)pOth=o}catch(e){}
+const DPAL=["#7fa88a","#e8a0a8","#c95d8a","#f0a040","#f6e07a","#9fd8f0","#f6c99a","#f2ef9a","#c9f0a0","#5bb8c8","#b8384f","#8e9ad6","#e2846a","#6fc2a0","#d6a6e0","#a8c060"];
+function donutGroups(total){
+  if(!total)return [];const g=new Map();
+  stocks.forEach(s=>{const v=valueOf(s);if(!(v>0))return;let k,name,full,col;
+    if(pMode==="sector"){k=s.sector;name=full=(SECTORS[k]||SECTORS.factory).label;col=SCOL[k]||"#999"}
+    else if(pMode==="acct"){k=s.acct||"指定なし";name=full=s.acct?s.acct+"口座":"口座指定なし";col={"NISA":"#e8a0a8","特定":"#9fd8f0","一般":"#f0a040"}[s.acct]||"#c9c3b0"}
+    else{k=s.code?norm(s.code):norm(s.name);const nm=String(s.name);name=(nm.length>6?nm.slice(0,5)+"…":nm)+(s.code?`(${s.code})`:"");full=nm+(s.code?`（${s.code}）`:"");col=null}
+    if(!g.has(k))g.set(k,{k,name,full,col,v:0});g.get(k).v+=v});
+  let arr=[...g.values()].sort((a,b)=>b.v-a.v);
+  if(pMode==="stock")arr.forEach((e,i)=>e.col=DPAL[i%DPAL.length]);
+  const small=arr.filter(e=>e.v/total*100<pOth);
+  if(small.length>=2){arr=arr.filter(e=>!small.includes(e));arr.push({k:"_other",name:"その他",full:`その他（${small.length}件）`,col:"#b8b0a0",v:small.reduce((a,e)=>a+e.v,0)})}
+  return arr;
+}
+const lumOf=h=>{const n=parseInt(String(h).slice(1),16);if(isNaN(n))return 1;return(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255};
+function drawDonut(ent,T){
+  $("pOthVal").textContent=pOth.toFixed(1)+"%";
+  document.querySelectorAll("#pModes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===pMode)));
+  const Wd=420,Hd=300,cx=210,cy=150,ro=80,ri=52,el=$("pDonut");
+  if(!ent.length){el.innerHTML=`<svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="まだ銘柄がありません"><circle cx="${cx}" cy="${cy}" r="${(ro+ri)/2}" fill="none" stroke="#E6E5DA" stroke-width="${ro-ri}"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13" fill="#65746A">まだ銘柄がありません</text></svg>`;return}
+  const tot=ent.reduce((a,e)=>a+e.v,0),pt=(r,a)=>[cx+Math.sin(a)*r,cy-Math.cos(a)*r],f=n=>n.toFixed(2);
+  let a0=0,paths="",pcts="";const labs=[];
+  ent.forEach(e=>{const frac=e.v/tot,a1=a0+frac*PI*2,am=(a0+a1)/2,big=a1-a0>PI?1:0;
+    if(ent.length===1){paths+=`<circle cx="${cx}" cy="${cy}" r="${(ro+ri)/2}" fill="none" stroke="${e.col}" stroke-width="${ro-ri}"/>`}
+    else{const [x0,y0]=pt(ro,a0),[x1,y1]=pt(ro,a1),[x2,y2]=pt(ri,a1),[x3,y3]=pt(ri,a0);paths+=`<path d="M${f(x0)} ${f(y0)}A${ro} ${ro} 0 ${big} 1 ${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${ri} ${ri} 0 ${big} 0 ${f(x3)} ${f(y3)}Z" fill="${e.col}" stroke="#fff" stroke-width="1.2"/>`}
+    const pc=frac*100;if(pc>=3.5){const [tx,ty]=pt((ro+ri)/2,am);pcts+=`<text x="${f(tx)}" y="${f(ty+4)}" text-anchor="middle" font-size="11" font-weight="700" fill="${lumOf(e.col)<.45?"#ffffff":"#26372F"}">${pc.toFixed(1)}</text>`}
+    const [ax,ay]=pt(ro+2,am),[bx,by]=pt(ro+12,am);labs.push({e,ax,ay,bx,by,side:Math.sin(am)>=0?1:-1});a0=a1});
+  [1,-1].forEach(side=>{const L=labs.filter(l=>l.side===side).sort((a,b)=>a.by-b.by),gap=14;
+    L.forEach((l,i)=>{l.y=Math.max(l.by,i?L[i-1].y+gap:12)});
+    for(let i=L.length-1;i>=0;i--){const lim=i===L.length-1?Hd-8:L[i+1].y-gap;if(L[i].y>lim)L[i].y=lim}
+    for(let i=0;i<L.length;i++){if(L[i].y<12)L[i].y=12;if(i&&L[i].y<L[i-1].y+gap)L[i].y=L[i-1].y+gap}});
+  let lines="",texts="";
+  labs.forEach(l=>{const ex=cx+l.side*(ro+18);
+    lines+=`<polyline points="${f(l.ax)},${f(l.ay)} ${f(l.bx)},${f(l.y)} ${f(ex)},${f(l.y)}" fill="none" stroke="#8a948c" stroke-width="1"/>`;
+    texts+=`<text x="${f(ex+l.side*3)}" y="${f(l.y+4)}" text-anchor="${l.side>0?"start":"end"}" font-size="11" fill="#26372F">${esc(l.e.name)}</text>`});
+  const gcol=T.hasCur?(T.gain>0?"#D23C33":T.gain<0?"#2C6BC0":"#65746A"):"#65746A",
+    g1=T.hasCur?signYen(T.gain):"含み損益は株価入力後",g2=T.hasCur?`(${pctStr(T.gain/T.costCur*100)})`:"";
+  const lbl=pMode==="sector"?"業種":pMode==="acct"?"口座":"銘柄";
+  el.innerHTML=`<svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="${lbl}ごとの資産の割合">${paths}${pcts}${lines}${texts}
+    <circle cx="${cx}" cy="${cy}" r="${ri-4}" fill="#fff"/>
+    <text x="${cx}" y="${cy-20}" text-anchor="middle" font-size="10.5" fill="#65746A">総資産評価額</text>
+    <text x="${cx}" y="${cy+0}" text-anchor="middle" font-size="14" font-weight="700" fill="#26372F">${esc(yen(Math.round(T.value)))}</text>
+    <text x="${cx}" y="${cy+17}" text-anchor="middle" font-size="${T.hasCur?11:8.5}" font-weight="700" fill="${gcol}">${esc(g1)}</text>
+    <text x="${cx}" y="${cy+31}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${gcol}">${esc(g2)}</text></svg>`;
+}
+document.querySelectorAll("#pModes button").forEach(b=>b.onclick=()=>{pMode=b.dataset.m;try{localStorage.setItem("hataraku-pmode",pMode)}catch(e){}renderPort()});
+$("pOthMinus").onclick=()=>{pOth=Math.max(0,Math.round((pOth-.5)*10)/10);try{localStorage.setItem("hataraku-poth",pOth)}catch(e){}renderPort()};
+$("pOthPlus").onclick=()=>{pOth=Math.min(10,Math.round((pOth+.5)*10)/10);try{localStorage.setItem("hataraku-poth",pOth)}catch(e){}renderPort()};
 function renderPort(){
   renderGrowthCharts();
   const T=totals();$("pValue").textContent=stocks.length?yen(Math.round(T.value)):"—";setGain($("pGain"),$("pGainPct"),T,"mid");
-  const by={};stocks.forEach(s=>{by[s.sector]=(by[s.sector]||0)+valueOf(s)});
-  const ent=Object.entries(by).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);let acc=0;const stops=[];
-  ent.forEach(([k,v])=>{const p=v/T.value*100;stops.push(`${SCOL[k]||"#999"} ${acc}% ${acc+p}%`);acc+=p});
-  $("pie").style.background=ent.length?`conic-gradient(${stops.join(",")})`:"var(--line)";
-  $("pLegend").innerHTML=ent.length?ent.map(([k,v])=>`<div class="lrow"><i style="background:${SCOL[k]||"#999"}"></i><span>${SECTORS[k].label}</span><span class="num">${(v/T.value*100).toFixed(1)}%</span><span class="num">${yen(Math.round(v))}</span></div>`).join(""):'<p class="note">まだ銘柄がありません。</p>';
+  const ent=donutGroups(T.value);drawDonut(ent,T);
+  $("pLegend").innerHTML=ent.length?ent.map(e=>`<div class="lrow"><i style="background:${e.col}"></i><span>${esc(e.full)}</span><span class="num">${(e.v/T.value*100).toFixed(1)}%</span><span class="num">${yen(Math.round(e.v))}</span></div>`).join(""):'<p class="note">まだ銘柄がありません。</p>';
   const ks=Object.keys(hist).sort().slice(-12);
   const rg=sales.reduce((a,x)=>a+x.gain,0),rt=sales.reduce((a,x)=>a+(x.tax||0),0),rgEl=$("rGain");
   rgEl.textContent=sales.length?signYen(rg):"—";rgEl.className="mid num"+(sales.length?(rg>=0?" pos":" neg"):"");$("rTax").textContent=sales.length?yen(rt):"—";
