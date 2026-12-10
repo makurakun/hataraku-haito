@@ -363,6 +363,12 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
   <section id="scan" class="app" hidden>
     <div class="bar"><button class="back" id="scanBack" type="button">‹ 戻る</button></div>
     <h1>証券会社のデータから取り込む</h1>
+    <div id="scanRes" style="display:flex;flex-direction:column;gap:10px;scroll-margin-top:70px">
+    <p class="note" id="scanStatus" aria-live="polite" style="color:var(--fg)"></p>
+    <h2 id="scanResTitle" hidden>読み取った銘柄</h2>
+    <div class="list" id="scanList"></div>
+    <button class="btn" id="scanImport" type="button" style="position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.18)" hidden>チェックした銘柄を取り込む</button>
+    </div>
     <div class="cell" id="shotBox" style="display:flex;flex-direction:column;gap:10px">
       <h2>スクショから取り込む</h2>
       <p class="note" id="shotNote">iSPEEDやiGrowの「保有商品」画面のスクリーンショットを選んでください。何枚かまとめて選べます。文字の読み取りはこの端末の中で行い、画像はどこにも送りません。初めて使うときだけ読み取り用のデータ（約6MB）をダウンロードするので、ネットにつないでください。</p>
@@ -379,9 +385,6 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
       <label>または、表をコピーして貼り付け（表計算アプリなどから）<textarea id="csvText" spellcheck="false" placeholder="銘柄コード	銘柄名	保有数量	平均取得価額	現在値"></textarea></label>
       <button class="btn ghost" id="csvGo" type="button">貼り付けた表を読み取る</button>
     </div>
-    <p class="note" id="scanStatus" aria-live="polite" style="color:var(--fg)"></p>
-    <div class="list" id="scanList"></div>
-    <button class="btn" id="scanImport" type="button" hidden>チェックした銘柄を取り込む</button>
   </section>
 
   <!-- 資産の内訳 -->
@@ -1737,7 +1740,9 @@ function normRow(o){
   if(hit){code=hit.code;name=hit.name}else code=code.toUpperCase();
   return {name,code,sector,shares:sh||"",buy:buy?Math.round(buy*10)/10:"",cur:cur?Math.round(cur*10)/10:"",dps:hit&&hit.d!=null?hit.d:0,months:code?defMonths(code):null,val,gain,yld,acct:acctNorm(o.account),lend:o.lending===true||o.lending==="true",on:true};
 }
+let scanShown=null;
 function drawScan(){
+  $("scanResTitle").hidden=!scanRows.length;if(scanRows.length&&scanShown!==scanRows){scanShown=scanRows;requestAnimationFrame(()=>$("scanRes").scrollIntoView({behavior:"smooth",block:"start"}))}
   const L=$("scanList");L.innerHTML="";const dcl=new Set();
   scanRows.forEach((r,i)=>{const d=document.createElement("div");d.className="cell";
     const exS=findEx(r,dcl),dup=!!exS;if(exS)dcl.add(exS);
