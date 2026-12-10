@@ -173,6 +173,7 @@ body.hasbar{padding-bottom:100px}
 .ed input{padding:8px}
 .mini{background:none;border:none;color:var(--gold-dark);font:inherit;font-size:.95rem;padding:10px 6px;min-height:48px;cursor:pointer;text-decoration:underline}
 .src{font-size:.7rem;color:var(--mute);margin-top:2px}
+a.linkbtn{text-decoration:none;box-sizing:border-box}a.linkbtn:focus-visible{outline:3px solid var(--good);outline-offset:2px}
 .src.old{color:var(--warn);font-weight:700}
 .guide{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .guide ol{margin:6px 0 0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
@@ -278,6 +279,8 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
       <div class="cell"><div class="lbl">入れたお金</div><div class="mid num" id="dInvest"></div></div>
       <div class="cell"><div class="lbl">はたらく社員</div><div class="mid num" id="dCrew"></div></div>
     </div>
+    <div id="dKabuWrap" hidden><a class="linkbtn" id="dKabu" target="_blank" rel="noopener noreferrer"><span>株探で今の株価・利回りを見る</span><span>↗</span></a>
+      <p class="note" style="margin-top:6px">株探の「株価」と「利回り」を見て、上の「今の株価」「利回り」をタップすると入れ直せます。</p></div>
     <h2 id="rosterTitle">社員名簿</h2>
     <div class="roster" id="roster"></div>
     <div class="confirm" id="delWrap">
@@ -310,7 +313,8 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
         <label>配当利回り（%・今の株価ベース）<input id="fYield" type="number" min="0" step="0.01" placeholder="3.07"></label>
         <label>1株あたり配当（円/年）<input id="fDps" type="number" min="0" step="0.01" placeholder="44"></label>
       </div>
-      <p class="note">配当はどちらか片方でOK。もう片方は自動で計算します。利回りはiSPEEDの銘柄画面に出ている「配当利回り」をそのまま入れてください。</p>
+      <p class="note">配当はどちらか片方でOK。もう片方は自動で計算します。利回りはiSPEEDや株探の銘柄画面に出ている「配当利回り」をそのまま入れてください。</p>
+      <a class="linkbtn" id="fKabu" target="_blank" rel="noopener noreferrer" hidden><span>株探で今の株価・利回りを見る</span><span>↗</span></a>
       <p class="note" id="fPrev" hidden></p>
       <p class="err" id="fErr"></p>
       <button class="btn" id="fSubmit" type="submit">出勤させる</button>
@@ -978,6 +982,7 @@ function openDetail(id,keep){
   const s=stocks.find(x=>x.id===id);if(!s)return;current=s;
   $("dSector").textContent=SECTORS[s.sector].label+(s.code?" ・ "+s.code:"")+(s.acct?" ・ "+s.acct+"口座":"")+(s.sample?" ・ サンプル":"");
   $("dName").textContent=s.name;$("dJob").textContent=SECTORS[s.sector].job;
+  {const u=s.sample?"":kabuUrl(s.code);$("dKabuWrap").hidden=!u;if(u)$("dKabu").href=u}
   $("dCanvas").dataset.sector=s.sector;$("dCanvas").dataset.n=workersOf(s);
   const md=moodOf(s);$("dCanvas").dataset.mood=md;$("dCanvas").dataset.id=s.id;$("bgClear").hidden=!getBg(s.id);$("bgMsg").textContent="";
   const SAY={"":["今日もコツコツ働いています。","配当日に向けて準備中です。","いつもどおり、まじめに出勤しています。","みんなで力を合わせて仕事中です。"]};
@@ -1009,10 +1014,12 @@ function askDel(){
 let editId=null;
 $("backBtn").onclick=()=>{current=null;show("home")};
 $("addBack").onclick=()=>{if(editId)openDetail(editId);else show("home")};
+const kabuUrl=c=>{const t=String(c||"").trim().normalize("NFKC").toUpperCase();return /^[0-9][0-9A-Z]{3,4}$/.test(t)?"https://kabutan.jp/stock/?code="+encodeURIComponent(t):""};
+function kabuSync(){const u=kabuUrl($("fCode").value),a=$("fKabu");a.hidden=!u;if(u)a.href=u;else a.removeAttribute("href")}
 function openEdit(){
   const s=current;if(!s)return;editId=s.id;$("form").reset();$("fErr").textContent="";$("fRef").hidden=true;
   $("fName").value=s.name;$("fCode").value=s.code||"";sel.value=s.sector;$("fShares").value=s.shares;$("fPrice").value=s.price||"";$("fDps").value=s.dps;$("fCur").value=s.cur||"";$("fAcct").value=s.acct||"";setMonths(monthsOf(s));
-  lastDiv="dps";syncDiv();$("fTitle").textContent="銘柄を編集";$("fSubmit").textContent="保存する";show("add");
+  lastDiv="dps";syncDiv();$("fTitle").textContent="銘柄を編集";$("fSubmit").textContent="保存する";kabuSync();show("add");
 }
 $("editBtn").onclick=openEdit;
 /* ワンタッチ編集 */
@@ -1540,7 +1547,7 @@ $("scanImport").onclick=()=>{
   if(left.length){scanRows=left;drawScan();$("scanStatus").textContent=(n?`${n}銘柄を取り込みました。`:"")+"残りの銘柄は、株数と取得単価を入れてから取り込んでください。";return}
   if(n)show("home");else $("scanStatus").textContent="取り込む銘柄にチェックを入れてください。";
 };
-$("addBtn").onclick=()=>{editId=null;$("fTitle").textContent="銘柄を追加";$("fSubmit").textContent="出勤させる";$("form").reset();$("fErr").textContent="";$("fRef").hidden=true;$("fPrev").hidden=true;lastDiv=null;setMonths([6,12]);show("add");$("fName").focus()};
+$("addBtn").onclick=()=>{editId=null;setTimeout(kabuSync);$("fTitle").textContent="銘柄を追加";$("fSubmit").textContent="出勤させる";$("form").reset();$("fErr").textContent="";$("fRef").hidden=true;$("fPrev").hidden=true;lastDiv=null;setMonths([6,12]);show("add");$("fName").focus()};
 function resetAllBtn(){const w=$("resetWrap");w.hidden=!stocks.length;w.innerHTML='<button class="btn danger" id="resetBtn" type="button">すべて初期化</button>';$("resetBtn").onclick=()=>{w.innerHTML='<span>登録した銘柄をすべて消しますか？</span><button class="btn danger" id="rYes" type="button">消す</button><button class="btn ghost" id="rNo" type="button">やめる</button>';$("rYes").onclick=()=>{stocks=[];sales=[];recv=[];hist={};save();saveSales();saveRecv();try{localStorage.removeItem(HKEY)}catch(e){}render()};$("rNo").onclick=resetAllBtn}}
 $("clearSample").onclick=()=>{stocks=stocks.filter(s=>!s.sample);save();render()};
 const sel=$("fSector");Object.entries(SECTORS).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;sel.appendChild(o)});
@@ -1561,7 +1568,7 @@ function drawSug(){
     li.addEventListener("mousedown",e=>{e.preventDefault();pick(x)});sug.appendChild(li)});
 }
 function pick(x){
-  $("fName").value=x.name;$("fCode").value=x.code;sel.value=x.sector;hits=[];drawSug();
+  $("fName").value=x.name;$("fCode").value=x.code;sel.value=x.sector;hits=[];drawSug();kabuSync();
   if(x.d!=null){$("fDps").value=x.d;lastDiv="dps"}if(x.p!=null){$("fPrice").value=x.p;$("fCur").value=x.p}setMonths(defMonths(x.code));syncDiv();
   const r=$("fRef");r.hidden=false;
   if(x.d!=null||x.p!=null)r.textContent="11月上旬の参考値を入れました"+(x.d&&x.p?`（配当利回り ${(x.d/x.p*100).toFixed(2)}%）`:"")+"。実際に買った値段に直してください。";
@@ -1588,6 +1595,7 @@ $("fName").addEventListener("keydown",e=>{
   else if(e.key==="Escape"){hits=[];drawSug()}
 });
 $("fName").addEventListener("blur",()=>setTimeout(()=>{hits=[];drawSug()},150));
+$("fCode").addEventListener("input",kabuSync);
 $("fCode").addEventListener("input",e=>{const x=LIST.find(s=>norm(s.code)===norm(e.target.value));if(x)pick(x)});
 $("form").addEventListener("submit",e=>{
   e.preventDefault();
