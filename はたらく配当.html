@@ -485,6 +485,9 @@ const SECTORS={
   factory:{label:"機械・製造",job:"工場のラインで製品を組み立て、箱に詰めて出荷しています。"},
   elec:{label:"電機",job:"ロボットと一緒に、家電や電子部品を組み立てています。"},
   semi:{label:"半導体",job:"クリーンルームで、半導体のチップを作っています。"},
+  quantum:{label:"量子コンピュータ",job:"研究所で、金色に光る量子コンピュータを冷やしながら動かしています。"},
+  space:{label:"宇宙",job:"人工衛星を飛ばし、発射台からロケットを打ち上げています。"},
+  defense:{label:"防衛",job:"レーダーや戦車、迎撃ミサイルの装備を作って、国の守りを支えています。"},
   auto:{label:"自動車",job:"工場のラインで車を組み立て、ロボットと一緒に溶接しています。"},
   steel:{label:"鉄鋼",job:"炉で鉄を溶かして、真っ赤な鋼を流し込んでいます。"},
   chem:{label:"化学",job:"研究室で薬品を混ぜて、新しい素材を作っています。"},
@@ -502,8 +505,8 @@ const SECTORS={
   insure:{label:"保険",job:"窓口でお客さんの相談にのり、もしものときに保険金を届けています。"}
 };
 /* 銘柄の候補（主な会社）。11月上旬の参考値：d=会社予想の年間配当、p=株価 */
-const LIST=`8306,三菱UFJフィナンシャル・グループ,bank|8316,三井住友フィナンシャルグループ,bank,180|8411,みずほフィナンシャルグループ,bank|8308,りそなホールディングス,bank|8309,三井住友トラストグループ,bank|7182,ゆうちょ銀行,bank|8331,千葉銀行,bank|8354,ふくおかフィナンシャルグループ,bank|8604,野村ホールディングス,secur|8601,大和証券グループ本社,secur|8473,SBIホールディングス,secur|8697,日本取引所グループ,secur|8766,東京海上ホールディングス,insure|8725,MS&ADインシュアランスグループホールディングス,insure|8630,SOMPOホールディングス,insure|8750,第一生命ホールディングス,insure|7181,かんぽ生命保険,insure|9984,ソフトバンクグループ,secur|8591,オリックス,truck|8593,三菱HCキャピタル,truck,51,1304|8439,東京センチュリー,truck|8566,リコーリース,truck|9064,ヤマトホールディングス,truck|9147,NIPPON EXPRESSホールディングス,truck|5713,住友金属鉱山,mine|5711,三菱マテリアル,mine|5706,三井金属,mine|5016,JX金属,mine|1605,INPEX,oil|5020,ENEOSホールディングス,oil|5019,出光興産,oil|5021,コスモエネルギーホールディングス,oil|1662,石油資源開発,oil|5802,住友電気工業,cable,44,1431|5801,古河電気工業,cable|5803,フジクラ,cable|9432,NTT,telecom|9433,KDDI,telecom|9434,ソフトバンク,telecom|9501,東京電力ホールディングス,energy|9503,関西電力,energy|9502,中部電力,energy|9531,東京ガス,energy|9532,大阪ガス,energy|6501,日立製作所,elec|6758,ソニーグループ,elec|6503,三菱電機,elec|7011,三菱重工業,factory|7012,川崎重工業,factory|7013,IHI,factory|6302,住友重機械工業,factory|6301,小松製作所,factory|6326,クボタ,factory|5401,日本製鉄,steel|5411,JFEホールディングス,steel,80|8729,ソニーフィナンシャルグループ,insure,8|8113,ユニ・チャーム,daily|8219,青山商事,retail|2296,伊藤ハム米久ホールディングス,food|285A,キオクシアホールディングス,semi|4755,楽天グループ,telecom|8035,東京エレクトロン,semi|6857,アドバンテスト,semi|6981,村田製作所,elec|6954,ファナック,factory|6367,ダイキン工業,factory|7974,任天堂,elec|1928,積水ハウス,house|1925,大和ハウス工業,house|5108,ブリヂストン,auto|6902,デンソー,auto|7203,トヨタ自動車,auto|7267,本田技研工業,auto|7201,日産自動車,auto|7269,スズキ,auto|7270,SUBARU,auto|7261,マツダ,auto|7202,いすゞ自動車,auto|7211,三菱自動車工業,auto|4183,三井化学,chem,75|4188,三菱ケミカルグループ,chem,32|4005,住友化学,chem|3407,旭化成,chem|4063,信越化学工業,chem|4042,東ソー,chem,100|4452,花王,daily|4502,武田薬品工業,pharma|4503,アステラス製薬,pharma|4568,第一三共,pharma|4519,中外製薬,pharma|4523,エーザイ,pharma|4507,塩野義製薬,pharma|9101,日本郵船,ship,240|9104,商船三井,ship,205|9107,川崎汽船,ship,120|9110,NSユナイテッド海運,ship|8058,三菱商事,trade|8031,三井物産,trade|8001,伊藤忠商事,trade|8053,住友商事,trade|8002,丸紅,trade|8015,豊田通商,trade|2768,双日,trade|2914,日本たばこ産業,food|2502,アサヒグループホールディングス,food|2503,キリンホールディングス,food|2802,味の素,food|2897,日清食品ホールディングス,food|2269,明治ホールディングス,food|1801,大成建設,build|1802,大林組,build|1803,清水建設,build|1812,鹿島建設,build`.split("|").map(r=>{const [code,name,sector,d,p]=r.split(",");return {code,name,sector,d:d?+d:null,p:p?+p:null}});
-const SEC_WORDS=[["bank",/銀行|フィナンシャル|信託/],["insure",/保険|生命|損保|海上日動|火災/],["secur",/証券|取引所|アセット|投資/],["trade",/商事|物産|通商/],["oil",/石油|オイル|ENEOS|出光|INPEX/i],["chem",/化学|化成|ケミカル/],["energy",/電力|ガス/],["pharma",/製薬|薬品|ファーマ/],["auto",/自動車|タイヤ|ゴム/],["food",/食品|製菓|製パン|ビール|乳業|ハム|飲料|水産|製粉|フーズ/],["ship",/海運|汽船|郵船|商船/],["steel",/製鉄|鉄鋼|製鋼|スチール/],["build",/建設|工務店|土木|建工|組$/],["house",/ハウス|住宅|ホーム|不動産/],["retail",/百貨店|ストア|マート|ドラッグ|リテイリング|ショップ/],["daily",/化粧品|トイレタリー|花王|ユニ・チャーム/],["cable",/電線|ケーブル/],["semi",/半導体|セミコン|エレクトロン/],["elec",/電機|電気|電子|エレクトロ/],["telecom",/通信|テレコム|モバイル/],["mine",/鉱山|鉱業|金属|マテリアル/],["truck",/リース|運輸|物流|運送|鉄道|陸運/]];
+const LIST=`8306,三菱UFJフィナンシャル・グループ,bank|8316,三井住友フィナンシャルグループ,bank,180|8411,みずほフィナンシャルグループ,bank|8308,りそなホールディングス,bank|8309,三井住友トラストグループ,bank|7182,ゆうちょ銀行,bank|8331,千葉銀行,bank|8354,ふくおかフィナンシャルグループ,bank|8604,野村ホールディングス,secur|8601,大和証券グループ本社,secur|8473,SBIホールディングス,secur|8697,日本取引所グループ,secur|8766,東京海上ホールディングス,insure|8725,MS&ADインシュアランスグループホールディングス,insure|8630,SOMPOホールディングス,insure|8750,第一生命ホールディングス,insure|7181,かんぽ生命保険,insure|9984,ソフトバンクグループ,secur|8591,オリックス,truck|8593,三菱HCキャピタル,truck,51,1304|8439,東京センチュリー,truck|8566,リコーリース,truck|9064,ヤマトホールディングス,truck|9147,NIPPON EXPRESSホールディングス,truck|5713,住友金属鉱山,mine|5711,三菱マテリアル,mine|5706,三井金属,mine|5016,JX金属,mine|1605,INPEX,oil|5020,ENEOSホールディングス,oil|5019,出光興産,oil|5021,コスモエネルギーホールディングス,oil|1662,石油資源開発,oil|5802,住友電気工業,cable,44,1431|5801,古河電気工業,cable|5803,フジクラ,cable|9432,NTT,telecom|9433,KDDI,telecom|9434,ソフトバンク,telecom|9501,東京電力ホールディングス,energy|9503,関西電力,energy|9502,中部電力,energy|9531,東京ガス,energy|9532,大阪ガス,energy|6501,日立製作所,elec|6758,ソニーグループ,elec|6503,三菱電機,elec|7011,三菱重工業,defense|7012,川崎重工業,defense|7013,IHI,factory|6302,住友重機械工業,factory|6301,小松製作所,factory|6326,クボタ,factory|5401,日本製鉄,steel|5411,JFEホールディングス,steel,80|8729,ソニーフィナンシャルグループ,insure,8|8113,ユニ・チャーム,daily|8219,青山商事,retail|2296,伊藤ハム米久ホールディングス,food|285A,キオクシアホールディングス,semi|4755,楽天グループ,telecom|8035,東京エレクトロン,semi|6857,アドバンテスト,semi|6981,村田製作所,elec|6954,ファナック,factory|6367,ダイキン工業,factory|7974,任天堂,elec|1928,積水ハウス,house|1925,大和ハウス工業,house|5108,ブリヂストン,auto|6902,デンソー,auto|7203,トヨタ自動車,auto|7267,本田技研工業,auto|7201,日産自動車,auto|7269,スズキ,auto|7270,SUBARU,auto|7261,マツダ,auto|7202,いすゞ自動車,auto|7211,三菱自動車工業,auto|4183,三井化学,chem,75|4188,三菱ケミカルグループ,chem,32|4005,住友化学,chem|3407,旭化成,chem|4063,信越化学工業,chem|4042,東ソー,chem,100|4452,花王,daily|4502,武田薬品工業,pharma|4503,アステラス製薬,pharma|4568,第一三共,pharma|4519,中外製薬,pharma|4523,エーザイ,pharma|4507,塩野義製薬,pharma|9101,日本郵船,ship,240|9104,商船三井,ship,205|9107,川崎汽船,ship,120|9110,NSユナイテッド海運,ship|8058,三菱商事,trade|8031,三井物産,trade|8001,伊藤忠商事,trade|8053,住友商事,trade|8002,丸紅,trade|8015,豊田通商,trade|2768,双日,trade|2914,日本たばこ産業,food|2502,アサヒグループホールディングス,food|2503,キリンホールディングス,food|2802,味の素,food|2897,日清食品ホールディングス,food|2269,明治ホールディングス,food|1801,大成建設,build|1802,大林組,build|1803,清水建設,build|1812,鹿島建設,build|6208,石川製作所,defense|6203,豊和工業,defense|7721,東京計器,defense|9348,ispace,space|5595,QPS研究所,space|186A,アストロスケールホールディングス,space|290A,Synspective,space|6702,富士通,quantum|6701,日本電気,quantum|3687,フィックスターズ,quantum`.split("|").map(r=>{const [code,name,sector,d,p]=r.split(",");return {code,name,sector,d:d?+d:null,p:p?+p:null}});
+const SEC_WORDS=[["quantum",/量子|クオンタム/],["space",/宇宙|スペース|アストロ|ロケット|衛星/],["defense",/防衛|豊和|石川製作所/],["bank",/銀行|フィナンシャル|信託/],["insure",/保険|生命|損保|海上日動|火災/],["secur",/証券|取引所|アセット|投資/],["trade",/商事|物産|通商/],["oil",/石油|オイル|ENEOS|出光|INPEX/i],["chem",/化学|化成|ケミカル/],["energy",/電力|ガス/],["pharma",/製薬|薬品|ファーマ/],["auto",/自動車|タイヤ|ゴム/],["food",/食品|製菓|製パン|ビール|乳業|ハム|飲料|水産|製粉|フーズ/],["ship",/海運|汽船|郵船|商船/],["steel",/製鉄|鉄鋼|製鋼|スチール/],["build",/建設|工務店|土木|建工|組$/],["house",/ハウス|住宅|ホーム|不動産/],["retail",/百貨店|ストア|マート|ドラッグ|リテイリング|ショップ/],["daily",/化粧品|トイレタリー|花王|ユニ・チャーム/],["cable",/電線|ケーブル/],["semi",/半導体|セミコン|エレクトロン/],["elec",/電機|電気|電子|エレクトロ/],["telecom",/通信|テレコム|モバイル/],["mine",/鉱山|鉱業|金属|マテリアル/],["truck",/リース|運輸|物流|運送|鉄道|陸運/]];
 const guessSector=name=>{const t=String(name||"");const h=SEC_WORDS.find(([,re])=>re.test(t));return h?h[0]:"factory"};
 const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[・\s]/g,"").replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const SAMPLE=[
@@ -550,7 +553,7 @@ function priceMoveHTML(s){if(!(s.price>0))return "";const pr=yen(s.price,s.price
   const d=s.cur-s.price,pc=d/s.price*100,c=moveCls(d);
   return `<div class="pricemove"><span class="s">買値</span><span class="num">${pr}</span><span class="s">→ 現在</span><span class="num">${yen(s.cur,s.cur%1?1:0)}</span><span class="${c}"><span class="arw">${arrowOf(d)}</span><span class="num">${d>0?"+":d<0?"−":"±"}${yen(Math.abs(d),d%1?1:0)}（${pctStr(pc)}）</span></span></div>`}
 function setGain(el,pel,T,cls){if(T.hasCur){el.textContent=arrowOf(T.gain)+" "+signYen(T.gain);el.className=cls+" num "+moveCls(T.gain);pel.textContent=pctStr(T.gain/T.costCur*100);pel.className="gain num "+moveCls(T.gain)}else{el.textContent="—";el.className=cls+" num";pel.textContent="今の株価を入れると表示";pel.className="gain"}}
-const SCOL={semi:"#5b8fd0",build:"#b8a23a",oil:"#5a5050",telecom:"#7c6fa3",elec:"#e8a33a",steel:"#8a8f98",daily:"#9ad1c4",house:"#a8433c",retail:"#3f9e6e",secur:"#4a6fa5",insure:"#e88fa0",mine:"#c8914f",cable:"#e8792b",factory:"#5ed39a",chem:"#8e6bd6",ship:"#3b8fd6",bank:"#f2c230",truck:"#2fb5c4",trade:"#e2574c",energy:"#ffd38a",pharma:"#f28bb5",auto:"#9fb84a",food:"#b0b8d8"};
+const SCOL={quantum:"#00a6a6",space:"#2e3a6e",defense:"#6b7a3a",semi:"#5b8fd0",build:"#b8a23a",oil:"#5a5050",telecom:"#7c6fa3",elec:"#e8a33a",steel:"#8a8f98",daily:"#9ad1c4",house:"#a8433c",retail:"#3f9e6e",secur:"#4a6fa5",insure:"#e88fa0",mine:"#c8914f",cable:"#e8792b",factory:"#5ed39a",chem:"#8e6bd6",ship:"#3b8fd6",bank:"#f2c230",truck:"#2fb5c4",trade:"#e2574c",energy:"#ffd38a",pharma:"#f28bb5",auto:"#9fb84a",food:"#b0b8d8"};
 function nice(x){if(!(x>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
 function barSvg(items){
   const VW=340,VH=200,L=40,B=22,T=16,Rr=6,pw=VW-L-Rr,ph=VH-T-B;
@@ -605,8 +608,8 @@ const SPECIES={
   sheep:{name:"ヒツジ",fur:"#f3ecdf",dark:"#5b4c44",inner:"#e9b7b1",ear:"side",tail:"puff",face:"plain",extra:"wool"}
 };
 const SPECIES_IDS=Object.keys(SPECIES);
-const SECTOR_ANIMALS={semi:["rabbit","owl","hamster"],build:["bear","dog","raccoon"],oil:["bear","otter","penguin"],telecom:["cat","owl","rabbit"],elec:["cat","dog","raccoon"],steel:["bear","lion","raccoon"],daily:["sheep","rabbit","otter"],house:["cat","sheep","fox"],retail:["hamster","rabbit","pig"],secur:["fox","owl","lion"],insure:["owl","sheep","cat"],mine:["bear","fox","raccoon"],cable:["cat","rabbit","owl"],factory:["bear","dog","pig"],chem:["fox","rabbit","owl"],ship:["penguin","otter","dog"],bank:["cat","fox","owl"],truck:["dog","rabbit","deer"],trade:["fox","lion","dog"],energy:["bear","panda","cat"],pharma:["rabbit","sheep","owl"],auto:["bear","lion","dog"],food:["pig","hamster","sheep"]};
-const SECTOR_ROLES={semi:["ライン長","装置係","検査係","設計係"],build:["現場監督","大工","とび職","設計係"],oil:["所長","掘削係","精製係","点検係"],telecom:["基地局リーダー","アンテナ係","回線係","サポート係"],elec:["工場長","組立係","検査係","設計係"],steel:["工場長","炉の番人","圧延係","検査係"],daily:["工場長","充填係","品質係","企画係"],house:["店長","営業係","設計係","案内係"],retail:["店長","レジ係","品出し係","接客係"],secur:["部長","トレーダー","アナリスト","事務係"],insure:["支店長","相談係","査定係","事務係"],mine:["現場リーダー","掘削係","運搬係","安全係"],cable:["工事リーダー","配線係","点検係","資材係"],factory:["工場長","組立係","検品係","出荷係"],chem:["研究リーダー","研究員","分析係","資材係"],ship:["船長","航海士","荷役係","整備係"],bank:["支店長","窓口係","融資係","金庫番"],truck:["所長","運転係","整備係","受付係"],trade:["部長","営業係","仕入係","事務係"],energy:["所長","発電係","点検係","送電係"],pharma:["研究リーダー","研究員","試験係","品質係"],auto:["工場長","組立係","塗装係","検査係"],food:["工場長","製造係","品質係","出荷係"]};
+const SECTOR_ANIMALS={quantum:["owl","fox","cat"],space:["rabbit","cat","owl"],defense:["bear","dog","lion"],semi:["rabbit","owl","hamster"],build:["bear","dog","raccoon"],oil:["bear","otter","penguin"],telecom:["cat","owl","rabbit"],elec:["cat","dog","raccoon"],steel:["bear","lion","raccoon"],daily:["sheep","rabbit","otter"],house:["cat","sheep","fox"],retail:["hamster","rabbit","pig"],secur:["fox","owl","lion"],insure:["owl","sheep","cat"],mine:["bear","fox","raccoon"],cable:["cat","rabbit","owl"],factory:["bear","dog","pig"],chem:["fox","rabbit","owl"],ship:["penguin","otter","dog"],bank:["cat","fox","owl"],truck:["dog","rabbit","deer"],trade:["fox","lion","dog"],energy:["bear","panda","cat"],pharma:["rabbit","sheep","owl"],auto:["bear","lion","dog"],food:["pig","hamster","sheep"]};
+const SECTOR_ROLES={quantum:["主任研究員","研究員","エンジニア","解析係"],space:["管制官","エンジニア","整備係","通信係"],defense:["隊長","整備係","レーダー係","運転係"],semi:["ライン長","装置係","検査係","設計係"],build:["現場監督","大工","とび職","設計係"],oil:["所長","掘削係","精製係","点検係"],telecom:["基地局リーダー","アンテナ係","回線係","サポート係"],elec:["工場長","組立係","検査係","設計係"],steel:["工場長","炉の番人","圧延係","検査係"],daily:["工場長","充填係","品質係","企画係"],house:["店長","営業係","設計係","案内係"],retail:["店長","レジ係","品出し係","接客係"],secur:["部長","トレーダー","アナリスト","事務係"],insure:["支店長","相談係","査定係","事務係"],mine:["現場リーダー","掘削係","運搬係","安全係"],cable:["工事リーダー","配線係","点検係","資材係"],factory:["工場長","組立係","検品係","出荷係"],chem:["研究リーダー","研究員","分析係","資材係"],ship:["船長","航海士","荷役係","整備係"],bank:["支店長","窓口係","融資係","金庫番"],truck:["所長","運転係","整備係","受付係"],trade:["部長","営業係","仕入係","事務係"],energy:["所長","発電係","点検係","送電係"],pharma:["研究リーダー","研究員","試験係","品質係"],auto:["工場長","組立係","塗装係","検査係"],food:["工場長","製造係","品質係","出荷係"]};
 const NAMES=["ハル","モモ","ソラ","コタ","ミミ","タロ","ユズ","リン","ポポ","マル","キナ","テツ","ノア","ムギ","ラテ","ココ","ゴロ","サク","ナツ","フク","ヒナ","ロロ","チャチャ","ポン","ルル","ケン","アン","ジロ","メイ","トト"];
 const UNIFORMS=["#5a9bd8","#e8792b","#3f9e6e","#c95d55","#8e6bd6","#2fa7b8","#d4669b","#7a8b3a","#b98545","#4a6fa5"];
 const HATS=["#f4c95d","#ef927e","#ffffff","#9fd3ff","#c9e7a8"];
@@ -725,6 +728,74 @@ function circle(c,cx,cy,r,col){for(let y=-r;y<=r;y++){const w=Math.round(Math.sq
 
 function ring(c,cx,cy,r,col){const n=Math.max(8,Math.round(r*7));for(let i=0;i<n;i++){const a=i/n*PI*2;R(c,cx+Math.cos(a)*r,cy+Math.sin(a)*r,1,1,col)}}
 const SCENES={
+  space(c,t,n){
+    bands(c,["#0f1530","#1a2350","#26307a","#34408a"],74);
+    for(let i=0;i<28;i++){const x=(i*53+11)%158,y=2+(i*29)%62;if(Math.sin(t*2+i*1.7)>-.5)R(c,x,y,1,1,i%5?"#e8e4c5":"#ffffff")}
+    circle(c,22,14,6,"#f4f1d8");R(c,19,12,2,2,"#d9d4b8");R(c,24,16,3,2,"#d9d4b8");R(c,23,10,1,1,"#d9d4b8");
+    [[0,1,12],[1,-1,30],[2,1,46]].forEach(([i,dir,y])=>{const f=((t*(6+i*2)+i*70)%200)-20,x=dir>0?f:160-f;R(c,x,y,4,3,"#d9dde2");R(c,x+1,y,2,1,"#f2c230");R(c,x-6,y+1,5,1,"#5d7fa6");R(c,x+5,y+1,5,1,"#5d7fa6");R(c,x-6,y,5,1,"#7fb6d6");R(c,x+5,y,5,1,"#7fb6d6");if(Math.sin(t*6+i)>0)R(c,x+1,y-1,1,1,"#ff7d7d")});
+    sil(c,0,W,x=>70-Math.sin(x*.04)*3-Math.sin(x*.11)*2,74,"#262b3e");
+    R(c,0,74,W,22,"#3a3f52");R(c,0,74,W,1,"#555b70");for(let x=0;x<W;x+=14)R(c,x+4,82,6,1,"#4a5066");
+    R(c,6,56,36,18,"#c9cfd6");R(c,6,56,36,2,"#9aa7a8");R(c,10,60,28,7,"#1f2d45");for(let k=0;k<3;k++)R(c,12+k*9,62,Math.round(3+Math.abs(Math.sin(t*2+k))*4),3,k===1?"#5ed39a":"#7fb6d6");R(c,22,68,4,6,"#6b4a2f");
+    R(c,32,48,1,8,"#9aa7a8");R(c,28,46,9,1,"#f4f4f4");R(c,29,45,7,1,"#f4f4f4");R(c,30,44,5,1,"#d9dde2");
+    const T=12,p=(t%T)/T,launch=p>.55,ry=launch?Math.pow((p-.55)/.45,2)*150:0,rx=134,base=72-ry;
+    R(c,112,72,44,3,"#77778a");R(c,112,72,44,1,"#9aa0aa");
+    for(let y=26;y<72;y++){const col=Math.floor((y-26)/6)%2?"#f4f4f4":"#e2574c";R(c,118,y,1,1,col);R(c,123,y,1,1,col);if(y%5===0)R(c,118,y,6,1,col)}
+    if(!launch){R(c,124,40,6,1,"#e2574c");R(c,124,54,6,1,"#e2574c")}
+    if(launch){for(let k=0;k<8;k++){const f=(t*1.2+k/8)%1,dx=(k%2?1:-1)*f*26;c.globalAlpha=Math.max(0,.9-f);R(c,rx+dx-3-f*3,68-f*6,5+f*7,4+f*5,k%3?"#e8e8ee":"#c9cfd6");c.globalAlpha=1}}
+    if(base>-30){
+      if(launch){const len=6+Math.round(Math.abs(Math.sin(t*25))*5);R(c,rx-2,base,5,len,"#ff9a3c");R(c,rx-1,base,3,len-2,"#ffe27a");R(c,rx,base,1,len+2,"#fff6c2")}
+      R(c,rx-3,base-24,7,22,"#f4f4f4");R(c,rx-3,base-24,1,22,"#d9dde2");R(c,rx+3,base-24,1,22,"#c9cfd6");
+      R(c,rx-2,base-27,5,3,"#e2574c");R(c,rx-1,base-29,3,2,"#e2574c");R(c,rx,base-30,1,1,"#e2574c");
+      R(c,rx-1,base-20,3,3,"#7fb6d6");R(c,rx-3,base-12,7,2,"#3b6fd6");
+      R(c,rx-5,base-7,2,6,"#e2574c");R(c,rx+4,base-7,2,6,"#e2574c");R(c,rx-2,base-2,5,2,"#555")}
+    if(!launch&&Math.sin(t*3)>.3){c.globalAlpha=.6;R(c,rx+5,base-14,2,2,"#ffffff");c.globalAlpha=1}
+    if(n){person(c,62,86,{mood:launch?"happy":""});if(!launch)line(c,65,77,5,-.4,"#5a9bd8",2)}
+    crew(c,t,n-1,8,104,95,"#9fd3ff");
+  },
+  defense(c,t,n){
+    bands(c,["#a9cfe6","#bfdbec","#d6e7f0"],64);
+    for(let i=0;i<2;i++){const x=((i*90+t*3)%200)-30;R(c,x,8+i*7,16,3,"#fff");R(c,x+3,6+i*7,9,2,"#fff")}
+    {const jx=((t*36)%420)-40;if(jx<W+20){R(c,jx,16,12,2,"#8a929e");R(c,jx+10,15,4,3,"#8a929e");R(c,jx+3,13,4,3,"#77808c");R(c,jx+3,18,4,2,"#77808c");R(c,jx+10,15,2,1,"#bfe6f5");c.globalAlpha=.6;for(let k=1;k<30;k++)R(c,jx-k*2,17,2,1,"#ffffff");c.globalAlpha=1}}
+    sil(c,0,W,x=>60-Math.sin(x*.05+1)*4-Math.sin(x*.13)*2,64,"#9bb27a");
+    R(c,0,64,W,32,"#8a9a5a");R(c,0,64,W,2,"#a0b06a");for(let i=0;i<24;i++)R(c,(i*37)%158,68+(i*11)%26,3,1,"#7a8a4a");
+    R(c,4,58,26,12,"#6b7a3a");R(c,24,54,10,16,"#6b7a3a");R(c,26,56,6,5,"#bfe6f5");R(c,8,61,5,3,"#55602e");R(c,15,63,6,2,"#55602e");
+    [8,20,28].forEach(x=>{R(c,x,69,5,5,"#2a2a2a");R(c,x+2,71,1,1,"#888")});
+    {const cx=14,dw=Math.max(1,Math.round(Math.abs(Math.cos(t*2))*7));R(c,cx,48,1,10,"#4a4a4a");R(c,cx-dw,44,dw*2+1,4,"#c9cfd6");R(c,cx-dw,44,dw*2+1,1,"#e8ecf0");R(c,cx,42,1,2,"#4a4a4a");if(Math.sin(t*4)>0)R(c,cx,41,1,1,"#ff7d7d")}
+    R(c,40,64,56,7,"#55602e");R(c,82,56,14,15,"#6b7a3a");R(c,84,58,9,5,"#bfe6f5");
+    [44,54,64,74,88].forEach(x=>{R(c,x,69,6,6,"#2a2a2a");R(c,x+2,71,2,2,"#888")});
+    const a=-.55;R(c,50,60,26,4,"#4a5428");
+    for(let i=0;i<30;i++){const px=Math.round(48+i*Math.cos(a)),py=Math.round(62+i*Math.sin(a));R(c,px,py-9,2,10,"#7a8a44");R(c,px,py-9,2,1,"#9aaa5a");R(c,px,py,2,1,"#55602e")}
+    {const ex=Math.round(48+29*Math.cos(a)),ey=Math.round(62+29*Math.sin(a));R(c,ex,ey-9,3,10,"#55602e");for(let k=0;k<4;k++)R(c,ex+1,ey-8+k*2.4,1,1,"#2a2a2a")}
+    line(c,60,62,12,-1.3,"#4a5428",2);
+    R(c,104,76,50,6,"#3a3a3a");for(let k=0;k<7;k++){const wx=106+k*7;R(c,wx,77,4,4,"#6b6b6b");R(c,wx+1+Math.floor((t*4)%2),78,1,1,"#999")}
+    R(c,106,68,46,9,"#6b7a3a");R(c,106,68,46,1,"#8a9a5a");R(c,112,71,6,3,"#55602e");R(c,134,72,8,2,"#55602e");
+    R(c,118,60,22,9,"#7a8a44");R(c,120,60,18,1,"#9aaa5a");R(c,124,58,6,2,"#55602e");R(c,126,62,4,3,"#55602e");
+    line(c,139,63,20,-.06+Math.sin(t*.8)*.06,"#55602e",2);
+    if(n){person(c,98,90,{shirt:"#6b7a3a",hat:"#55602e"});line(c,101,81,5,-2.3,"#6b7a3a",2)}
+    crew(c,t,n-1,8,84,95,"#6b7a3a");
+  },
+  quantum(c,t,n){
+    R(c,0,0,W,H,"#e4ecf4");for(let x=0;x<W;x+=16)R(c,x,0,1,70,"#d6e0ea");R(c,0,0,W,4,"#c9d3dc");for(let x=8;x<W;x+=32)R(c,x,0,16,2,"#ffffff");
+    R(c,0,70,W,26,"#b9c4d0");R(c,0,70,W,1,"#d5dee6");for(let x=0;x<W;x+=16)R(c,x,70,1,26,"#aab6c2");
+    R(c,4,40,32,30,"#cfd8de");R(c,4,40,32,2,"#9aa7b5");R(c,8,44,24,14,"#1f2d45");
+    for(let x=0;x<22;x++)R(c,9+x,50+Math.round(Math.sin(x*.5+t*4)*3),1,1,"#5bc8d6");
+    for(let k=0;k<3;k++)R(c,9+k*5,62,3,3,Math.sin(t*4+k*2)>0?"#5ed39a":"#264");
+    R(c,124,40,32,30,"#cfd8de");R(c,124,40,32,2,"#9aa7b5");R(c,128,44,24,14,"#1f2d45");ring(c,140,51,5,"#7fb6d6");R(c,135,51,11,1,"#46557a");
+    {const a=t*1.5;line(c,140,51,5,-PI/2+Math.sin(a)*.9,"#f2c230",1);R(c,140,51,1,1,"#ffffff")}
+    for(let k=0;k<3;k++)R(c,129+k*5,62,3,3,Math.sin(t*3+k)>0?"#f2c230":"#7a6a3a");
+    R(c,50,4,60,4,"#9aa7b5");R(c,50,4,60,1,"#c9d3dc");
+    c.globalAlpha=.35;R(c,56,8,48,60,"#bfe6f5");c.globalAlpha=1;R(c,56,8,1,60,"#9fd3ff");R(c,103,8,1,60,"#9fd3ff");R(c,58,10,1,54,"#ffffff");
+    const PL=[[14,38],[26,32],[38,26],[50,20]];
+    for(let k=-4;k<=4;k++)R(c,80+k*4,8,1,6,k%2?"#e8a060":"#c87a3a");
+    PL.forEach(([y,w],i)=>{const nx=PL[i+1];if(nx){const lw=nx[1];for(let k=-Math.floor(lw/8);k<=Math.floor(lw/8);k++)R(c,80+k*4,y+3,1,nx[0]-y-3,k%2?"#e8a060":"#c87a3a")}});
+    PL.forEach(([y,w])=>{R(c,80-w/2,y,w,3,"#e0b040");R(c,80-w/2,y,w,1,"#f6d77a");R(c,80-w/2,y+2,w,1,"#b8892a")});
+    R(c,77,53,6,6,"#e0b040");R(c,78,59,4,3,"#f6d77a");
+    c.globalAlpha=.22+.12*Math.sin(t*3);circle(c,80,60,7,"#5bc8d6");c.globalAlpha=1;
+    for(let k=0;k<6;k++){const f=(t*.7+k/6)%1,y=8+f*50,x=80+((k%3)-1)*4;R(c,x,y,1,2,"#7ff0ff")}
+    R(c,60,68,40,3,"#77778a");R(c,60,68,40,1,"#9aa0aa");
+    if(n){person(c,46,84,{shirt:"#f4f4f4",hat:"none",goggle:true});R(c,50,73,5,6,"#2c3a52");R(c,51,74,3,4,Math.sin(t*3)>0?"#5bc8d6":"#7fb6d6")}
+    crew(c,t,n-1,8,150,95,"#9fd3ff","#f4f4f4");
+  },
   insure(c,t,n){
     R(c,0,0,W,H,"#f3ead8");for(let x=0;x<W;x+=20)R(c,x,0,1,58,"#ece0c8");R(c,0,0,W,3,"#e2d4b8");for(let x=10;x<W;x+=40)R(c,x,0,20,2,"#ffffff");
     R(c,0,40,W,18,"#e6d6b8");R(c,0,40,W,1,"#d6c3a0");
@@ -1112,12 +1183,12 @@ function drawHome(c,t,k,mood){
 }
 /* 街：保有企業ごとに建物、道を動物の社員が歩く（社員数ルールは現行どおり） */
 const WALLS=["#f4e3c3","#e8d4dc","#d6e6f2","#e3eecf","#f2d7c4","#ddd8ef","#f6e9b8","#d2ebe6"];
-const ROOFS={semi:"#9fb4ff",build:"#e8b83a",oil:"#e2574c",telecom:"#7c6fa3",elec:"#f2c230",steel:"#6b6f7a",daily:"#f2b8c6",house:"#a8433c",retail:"#3f9e6e",secur:"#2e4a7a",insure:"#c95d55",mine:"#8a6a50",cable:"#5a9bd8",factory:"#C95D55",chem:"#7aa8c8",ship:"#397653",bank:"#6b6f8e",truck:"#ef927e",trade:"#5a7fa8",energy:"#9CCB78",pharma:"#6fbf9a",auto:"#d07a52",food:"#ef927e"};
+const ROOFS={quantum:"#5bc8d6",space:"#5a6fb0",defense:"#6b7a3a",semi:"#9fb4ff",build:"#e8b83a",oil:"#e2574c",telecom:"#7c6fa3",elec:"#f2c230",steel:"#6b6f7a",daily:"#f2b8c6",house:"#a8433c",retail:"#3f9e6e",secur:"#2e4a7a",insure:"#c95d55",mine:"#8a6a50",cable:"#5a9bd8",factory:"#C95D55",chem:"#7aa8c8",ship:"#397653",bank:"#6b6f8e",truck:"#ef927e",trade:"#5a7fa8",energy:"#9CCB78",pharma:"#6fbf9a",auto:"#d07a52",food:"#ef927e"};
 const bornAt={};
 function winGrid(c,x,y,w,h){for(let yy=y;yy<=y+h-3;yy+=4)for(let xx=x+2;xx<=x+w-4;xx+=4)R(c,xx,yy,2,2,"#7fb6d6")}
 function drawBuilding(c,t,sec,x,w,i,g){
   const ol="#4a4038",base=66;x=Math.round(x);w=Math.max(7,Math.round(w));const wall=WALLS[i%WALLS.length],roof=ROOFS[sec]||"#8a8a8a";
-  const H0={semi:20,build:20,secur:30,telecom:26,insure:24,elec:20,daily:18,steel:16,retail:14,trade:32,cable:28,chem:22,pharma:24,bank:20,energy:22,factory:18,auto:18,food:16,ship:14,truck:16,mine:18}[sec]||18,h=Math.max(1,Math.round(H0*g)),top=base-h;
+  const H0={quantum:22,space:14,defense:12,semi:20,build:20,secur:30,telecom:26,insure:24,elec:20,daily:18,steel:16,retail:14,trade:32,cable:28,chem:22,pharma:24,bank:20,energy:22,factory:18,auto:18,food:16,ship:14,truck:16,mine:18}[sec]||18,h=Math.max(1,Math.round(H0*g)),top=base-h;
   if(sec==="mine"){for(let r=0;r<h;r++){const ww=Math.max(1,Math.round(w*(r+1)/h));R(c,x+Math.round((w-ww)/2),top+r,ww,1,r<2?"#6b5a4e":"#a08870")}
     if(g>=1){const cx=x+Math.round(w/2);R(c,cx-3,top-6,7,1,ol);R(c,cx-3,top-6,1,7,ol);R(c,cx+3,top-6,1,7,ol);R(c,cx,top-9,1,3,ol);R(c,cx-1,base-4,3,4,"#3a2a22")}return top}
   if(sec==="energy"){for(let r=0;r<h;r++){const q=Math.abs(r-h*.35)/h,ww=Math.max(2,Math.round(w*(.62+.5*q)));R(c,x+Math.round((w-ww)/2),top+r,ww,1,r===0?ol:"#ebe6da")}
@@ -1130,7 +1201,7 @@ function drawBuilding(c,t,sec,x,w,i,g){
     const th=Math.max(1,Math.round(28*g)),sx=x+w-4;R(c,sx,base-th,3,th,"#7a8890");R(c,x+tw,base-6,sx-x-tw,1,"#9aa7a8");
     if(g>=1){const fl=Math.round(Math.abs(Math.sin(t*9))*2);R(c,sx-1,base-th-3-fl,5,3+fl,"#ff7a2c");R(c,sx,base-th-2-fl,3,2,"#ffe27a")}return base-th-3}
   R(c,x,top,w,h,ol);R(c,x+1,top+1,w-2,h-1,wall);
-  if(sec==="secur"||sec==="insure"||sec==="telecom"||sec==="elec"||sec==="semi"||sec==="trade"||sec==="cable"||sec==="bank"||sec==="chem"||sec==="pharma")winGrid(c,x,top+4,w,h-8);else winGrid(c,x,top+4,w,Math.max(0,h-10));
+  if(sec==="quantum"||sec==="secur"||sec==="insure"||sec==="telecom"||sec==="elec"||sec==="semi"||sec==="trade"||sec==="cable"||sec==="bank"||sec==="chem"||sec==="pharma")winGrid(c,x,top+4,w,h-8);else winGrid(c,x,top+4,w,Math.max(0,h-10));
   R(c,x+Math.round(w/2)-1,base-4,3,4,"#6b4a2f");
   R(c,x+1,top+1,w-2,2,roof);
   if(g<1)return top;
@@ -1147,6 +1218,9 @@ function drawBuilding(c,t,sec,x,w,i,g){
   else if(sec==="truck"){for(let k=0;k<3;k++)R(c,x+2,top+h-8+k*2,w-4,1,"#c9c3b0")}
   else if(sec==="elec"){const cx=x+Math.round(w/2);[[1,0,2],[0,2,2],[-1,4,4],[1,6,2],[0,8,2]].forEach(([dx,dy,ww])=>R(c,cx-1+dx,top+3+dy,ww,2,"#f2c230"))}
   else if(sec==="build"){R(c,x+w-3,top-14,2,14,"#e8b83a");R(c,x+w-14,top-14,13,1,"#e8b83a");const tx=x+w-12+Math.round((Math.sin(t*.8)*.5+.5)*6);R(c,tx,top-13,1,5,"#333");R(c,tx-2,top-8,5,1,"#c8914f");for(let k=x+1;k<x+w-1;k+=4)R(c,k,top,1,h,"rgba(138,143,152,.7)")}
+  else if(sec==="space"){const rx=x+w-6;R(c,rx,top-12,4,12,"#f4f4f4");R(c,rx+1,top-14,2,2,"#e2574c");R(c,rx-1,top-3,1,3,"#e2574c");R(c,rx+4,top-3,1,3,"#e2574c");R(c,rx+1,top-9,2,2,"#7fb6d6")}
+  else if(sec==="defense"){R(c,x+2,top+3,4,2,"#6b7a3a");R(c,x+w-8,top+6,5,2,"#6b7a3a");const cx=x+Math.round(w/2),dw=Math.max(1,Math.round(Math.abs(Math.cos(t*2))*5));R(c,cx,top-4,1,4,ol);R(c,cx-dw,top-6,dw*2+1,2,"#c9cfd6")}
+  else if(sec==="quantum"){const cx=x+Math.round(w/2);R(c,cx-4,top+4,9,9,wall);ring(c,cx,top+8,3,"#2fb5c4");R(c,cx,top+8,1,1,Math.sin(t*4)>0?"#7ff0ff":"#2fb5c4")}
   else if(sec==="steel"){[x+3,x+w-6].forEach((sx,k)=>{R(c,sx,top-8,3,8,ol);if(Math.sin(t*3+k)>-.3)R(c,sx,top-10,3,2,"#ff9a3c")})}
   else if(sec==="semi"){const cx=x+Math.round(w/2)-3;R(c,cx,top+4,7,6,"#2e2b2f");for(let k=0;k<3;k++){R(c,cx+1+k*2,top+3,1,1,"#c9c9d1");R(c,cx+1+k*2,top+10,1,1,"#c9c9d1")}R(c,cx+2,top+6,3,2,Math.sin(t*4)>0?"#5ed39a":"#2fb5c4")}
   else if(sec==="telecom"){const cx=x+w-6;R(c,cx-2,top-7,5,1,"#f4f4f4");R(c,cx-3,top-6,7,2,"#f4f4f4");R(c,cx-2,top-4,5,1,"#c9cfd6");R(c,cx,top-3,1,3,ol);const f=(t*.8)%1;c.globalAlpha=1-f;R(c,cx+4+f*4,top-9-f*3,1,3,"#9fd3ff");c.globalAlpha=1}
@@ -1260,7 +1334,7 @@ function drawRoster(s){const n=workersOf(s);ensureCrew(s,Math.max(CFG.max,n));se
     const cx=cv.getContext("2d");cx.setTransform(3,0,0,3,0,0);const ct=curT;curT=0;person(cx,12,26,{idx:i});curT=ct;
     d.appendChild(cv);const b=document.createElement("b");b.textContent=e.n;d.appendChild(b);d.appendChild(document.createTextNode(`${SPECIES[e.a].name}・${e.r}`));R0.appendChild(d)});
   ROSTER=[];UNIFORM=null}
-const SIGN_ICONS={"insure":[".#######.",".#+++++#.",".#+++++#.",".#+++++#.",".#+++++#.","..#+++#..","..#+++#..","...#+#...","....#...."],"secur":["......###",".......##","......#.#","..#..#...",".#.##....","#........",".........","#.#.#.#.#","#########"],"telecom":["#.......#",".#..#..#.","#..###..#","...#.#...","...#.#...","..#...#..","..#####..",".#.....#.",".#.....#."],"steel":[".........",".........","..#####..",".#+++++#.","#########","#+++++++#","#########",".........","........."],"semi":[".#.#.#.#.","#########",".#+++++#.","##+###+##",".#+###+#.","##+###+##",".#+++++#.","#########",".#.#.#.#."],"elec":[".....##..","....##...","...##....","..######.",".....##..","....##...","...##....","..##.....",".#......."],"house":["....#....","...###...","..#####..",".#######.","#########",".#.....#.",".#.##..#.",".#.##..#.",".#######."],"build":["#########",".#.....#.",".#.....#.",".#.....#.",".#....###",".#.......",".#.......",".#.......","####....."],"retail":["##.......",".#.......",".#######.",".#+++++#.",".#+++++#.","..#####..",".........","..#...#..","........."],"daily":["...###...","....#....","...###...","..#####..","..#+++#..","..#+++#..","..#####..","..#####..","...###..."],"oil":["....#....","....#....","...###...","..#####..",".#######.",".#######.",".####+##.","..#####..","...###..."],"mine":["..#####..",".#.....#.","#...#...#","....#....","....#....","....#....","....#....","....#....","....#...."],"energy":["..#...#..","..#...#..",".#######.",".#######.",".#######.","..#####..","...###...","....#....","....#...."],"cable":["..#####..",".#.....#.","#..###..#","#..#.#..#","#..###..#",".#.....#.","..#####..",".......##","........#"],"factory":["....#....",".#.###.#.","..#####..",".##...##.","###...###",".##...##.","..#####..",".#.###.#.","....#...."],"auto":[".........",".........","..#####..",".#+#+#+#.","#########","#########",".##...##.",".........","........."],"chem":["...###...","....#....","....#....","...#.#...","..#...#..",".#+++++#.","#+++++++#","#########","........."],"pharma":[".........","...###...","...###...","#########","#########","#########","...###...","...###...","........."],"food":[".........","....#....","...###...","..#####..",".#######.","#########","##+++++##","##+++++##","........."],"ship":["...###...","...#.#...","...###...","....#....",".#######.","....#....","#...#...#",".#..#..#.","..#####.."],"truck":[".........","######...","######.#.","######..#","#########","#########",".#....#..",".........","........."],"trade":["..#####..",".#.#.#.#.","#..#.#..#","#########","#..#.#..#","#########","#..#.#..#",".#.#.#.#.","..#####.."],"bank":["#.......#",".#.....#.","..#...#..",".#######.","....#....",".#######.","....#....","....#....","....#...."]};
+const SIGN_ICONS={"insure":[".#######.",".#+++++#.",".#+++++#.",".#+++++#.",".#+++++#.","..#+++#..","..#+++#..","...#+#...","....#...."],"secur":["......###",".......##","......#.#","..#..#...",".#.##....","#........",".........","#.#.#.#.#","#########"],"telecom":["#.......#",".#..#..#.","#..###..#","...#.#...","...#.#...","..#...#..","..#####..",".#.....#.",".#.....#."],"steel":[".........",".........","..#####..",".#+++++#.","#########","#+++++++#","#########",".........","........."],"semi":[".#.#.#.#.","#########",".#+++++#.","##+###+##",".#+###+#.","##+###+##",".#+++++#.","#########",".#.#.#.#."],"elec":[".....##..","....##...","...##....","..######.",".....##..","....##...","...##....","..##.....",".#......."],"house":["....#....","...###...","..#####..",".#######.","#########",".#.....#.",".#.##..#.",".#.##..#.",".#######."],"build":["#########",".#.....#.",".#.....#.",".#.....#.",".#....###",".#.......",".#.......",".#.......","####....."],"retail":["##.......",".#.......",".#######.",".#+++++#.",".#+++++#.","..#####..",".........","..#...#..","........."],"daily":["...###...","....#....","...###...","..#####..","..#+++#..","..#+++#..","..#####..","..#####..","...###..."],"oil":["....#....","....#....","...###...","..#####..",".#######.",".#######.",".####+##.","..#####..","...###..."],"mine":["..#####..",".#.....#.","#...#...#","....#....","....#....","....#....","....#....","....#....","....#...."],"energy":["..#...#..","..#...#..",".#######.",".#######.",".#######.","..#####..","...###...","....#....","....#...."],"cable":["..#####..",".#.....#.","#..###..#","#..#.#..#","#..###..#",".#.....#.","..#####..",".......##","........#"],"factory":["....#....",".#.###.#.","..#####..",".##...##.","###...###",".##...##.","..#####..",".#.###.#.","....#...."],"auto":[".........",".........","..#####..",".#+#+#+#.","#########","#########",".##...##.",".........","........."],"chem":["...###...","....#....","....#....","...#.#...","..#...#..",".#+++++#.","#+++++++#","#########","........."],"pharma":[".........","...###...","...###...","#########","#########","#########","...###...","...###...","........."],"food":[".........","....#....","...###...","..#####..",".#######.","#########","##+++++##","##+++++##","........."],"ship":["...###...","...#.#...","...###...","....#....",".#######.","....#....","#...#...#",".#..#..#.","..#####.."],"truck":[".........","######...","######.#.","######..#","#########","#########",".#....#..",".........","........."],"trade":["..#####..",".#.#.#.#.","#..#.#..#","#########","#..#.#..#","#########","#..#.#..#",".#.#.#.#.","..#####.."],"bank":["#.......#",".#.....#.","..#...#..",".#######.","....#....",".#######.","....#....","....#....","....#...."],"space":["....#....","...###...","...#+#...","...###...","...###...","..#####..",".##.#.##.","#...#...#","...+.+..."],"defense":["....#....","....#....","...###...","#########",".#######.","..#####..","..##.##..",".##...##.","#.......#"],"quantum":["...#.#...","..#...#..","#########","#.#...#.#","#...+...#","#.#...#.#","#########","..#...#..","...#.#..."]};
 function drawSign(sec){const cv=$("dSignIcon"),c=cv.getContext("2d");c.clearRect(0,0,9,9);(SIGN_ICONS[sec]||SIGN_ICONS.factory).forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==="#"){c.fillStyle="#ffffff";c.fillRect(x,y,1,1)}else if(ch==="+"){c.fillStyle="#ffd38a";c.fillRect(x,y,1,1)}}));$("dSignText").textContent=(SECTORS[sec]||SECTORS.factory).label}
 function openDetail(id,keep){
   const s=stocks.find(x=>x.id===id);if(!s)return;current=s;
