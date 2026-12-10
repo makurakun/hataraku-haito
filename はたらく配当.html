@@ -173,6 +173,16 @@ body.hasbar{padding-bottom:100px}
 .ed input{padding:8px}
 .mini{background:none;border:none;color:var(--gold-dark);font:inherit;font-size:.95rem;padding:10px 6px;min-height:48px;cursor:pointer;text-decoration:underline}
 .src{font-size:.7rem;color:var(--mute);margin-top:2px}
+.dsum{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px}
+.dyear{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:1.1rem;margin-bottom:6px}
+.dtot{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.dtot .num{text-align:right;font-size:2rem;line-height:1.15}.dtot .num .s{font-size:.75rem;font-weight:500}
+.road{position:relative;height:108px;margin:6px 4px 0}.rtrack{position:absolute;left:0;right:0;bottom:6px;height:12px;border-radius:99px;background:var(--panel-alt);overflow:hidden}.rfill{height:100%;width:0;background:var(--gold-dark);border-radius:99px}
+#dPost{position:absolute;bottom:14px;width:80px!important;height:60px!important;transform:translateX(-62%);image-rendering:pixelated}
+.dtag{position:absolute;top:0;transform:translateX(-50%);background:var(--fg);color:#fff;font-size:1rem;padding:2px 10px;border-radius:8px;white-space:nowrap}.dtag::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:var(--fg);border-bottom:0}
+.dgot{text-align:center;margin:6px 0 0;color:var(--mute)}.dgot b{color:var(--fg);font-size:1.25rem;margin-left:6px}
+.dlist{padding:4px 14px}.drow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.drow:last-child{border-bottom:none}
+.drow i{width:8px;height:8px;border-radius:50%;background:var(--coin);align-self:start;margin-top:9px}.drow .nm{font-weight:700;line-height:1.35}.drow .cd{font-size:.82rem;color:var(--mute)}.drow .am{text-align:right}.drow .am .num{font-size:1.25rem;display:block}.drow .am .pc{font-size:.85rem;color:var(--mute)}.drow .got{font-size:.75rem;color:var(--coin-text)}
+
 .donut{padding:10px 6px 10px}.pmodes{display:flex;gap:4px;background:var(--panel-alt);border-radius:10px;padding:4px;margin:0 6px 4px}.pmodes button{flex:1;font:inherit;font-size:.9rem;font-weight:700;border:none;background:none;color:var(--mute);border-radius:8px;min-height:38px;cursor:pointer}.pmodes button[aria-pressed="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 #pDonut svg{display:block;width:100%;height:auto}.pother{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 8px}.pother .num{min-width:3.4em;text-align:center}.pstep{font:inherit;font-weight:700;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel-alt);color:var(--gold);cursor:pointer;font-size:1.1rem}
 .scene{position:relative}.sign{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:1;display:flex;align-items:center;gap:6px;white-space:nowrap;background:#1f2d4f;color:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #1f2d4f,0 3px 0 2px rgba(0,0,0,.25);border-radius:6px;padding:2px 12px 2px 10px;font-family:var(--dot);font-size:1rem;line-height:1.5;letter-spacing:.08em;pointer-events:none}.sign canvas{width:18px!important;height:18px!important;flex:none;image-rendering:pixelated}
@@ -327,14 +337,18 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
   <!-- 配当カレンダー -->
   <section id="cal" class="app" hidden>
     <div class="bar"><button class="back" id="calBack" type="button">‹ 戻る</button></div>
-    <div><h1>配当カレンダー</h1><p class="note">「予想」は、今持っている株の年間配当を配当月で均等に分けた目安です（税引前）。実際の入金額は「受け取った配当を記録」に入れたものだけを「実績」として表示します。</p></div>
-    <div class="hero">
-      <div class="stats"><div><div class="lbl">年間予想配当金（予想）</div><div class="big num" id="cTotal"></div></div><div><div class="lbl">これから受け取る予定（予想）</div><div class="mid num" id="cRest"></div></div>
-      <div class="span2"><div class="lbl">今年受け取った配当（実績・記録した分）</div><div class="mid num" id="cGot" style="color:var(--coin-text)"></div></div></div>
-      <div class="prog"><div class="ptrack"><div class="pfill" id="pFill"></div><span class="ptag num" id="pTag"></span><canvas id="pCoin" width="36" height="36"></canvas></div><p class="note" style="text-align:center">年間予想に対して、実際に受け取った割合</p></div>
+    <div><h1>配当カレンダー</h1></div>
+    <div class="dsum">
+      <div class="dyear"><span id="dYear"></span></div>
+      <div class="dtot"><div><b>合計金額</b><div class="s">受取済み＋予想</div></div><div class="num"><span id="dTotal"></span><div class="s">税引後（予想は概算）</div></div></div>
+      <div class="road"><span class="dtag num" id="dTag"></span><canvas id="dPost" width="120" height="90" aria-hidden="true"></canvas><div class="rtrack"><div class="rfill" id="dFill"></div></div></div>
+      <p class="dgot">受取済み <b class="num" id="dGot"></b></p>
     </div>
     <div class="chart" id="cChart"></div>
-    <div class="legend"><span><i class="sw got"></i>配当月を過ぎた分（予想）</span><span><i class="sw yet"></i>これから（予想）</span></div>
+    <div class="legend"><span><i class="sw got"></i>受取済み（記録した入金）</span><span><i class="sw yet"></i>予想</span></div>
+    <p class="note">予想は、今持っている株の年間配当を配当月で分けた目安を、税引後（NISAは非課税、ほかは20.315%を引いた額）にしたものです。過ぎた月で入金を記録していない分も「予想」で表示します。</p>
+    <h2>銘柄ごと（受取済み＋予想）</h2>
+    <div class="cell dlist" id="dStocks"></div>
     <h2>受け取った配当を記録</h2>
     <form id="rForm" class="cell" novalidate style="display:flex;flex-direction:column;gap:10px">
       <label>銘柄<select id="rStock"></select></label>
@@ -343,8 +357,6 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
       <button class="btn" type="submit">記録する</button>
     </form>
     <div class="cell" id="rRecs"></div>
-    <h2>月ごとの内訳</h2>
-    <div id="cList"></div>
   </section>
 
   <!-- スクショ取り込み -->
@@ -1413,19 +1425,58 @@ document.querySelectorAll(".ecell").forEach(c=>{
 const RKEY="hataraku-haito-recv";let recv=[];try{recv=JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){recv=[]}
 if(!Array.isArray(recv))recv=[];
 function saveRecv(){try{localStorage.setItem(RKEY,JSON.stringify(recv));return true}catch(e){return false}}
+const TAXR=0.20315;
+function yearPlan(){
+  const now=new Date().getMonth()+1,yr=new Date().getFullYear(),mine=recv.filter(r=>String(r.date).startsWith(yr+"-"));
+  const act={},actM=Array(13).fill(0),M=Array.from({length:13},()=>({got:0,fc:0})),rows=new Map();
+  mine.forEach(r=>{const m=+r.date.slice(5,7);if(!(m>=1&&m<=12))return;actM[m]+=r.amount;const k=r.sid+"|"+m;act[k]=(act[k]||0)+r.amount});
+  const rowOf=(key,name,code)=>{if(!rows.has(key))rows.set(key,{name,code,got:0,total:0});return rows.get(key)};
+  stocks.forEach(s=>{const ms=monthsOf(s),f=annual(s)/ms.length*(s.acct==="NISA"?1:1-TAXR),row=rowOf(s.code?"c"+norm(s.code):"n"+norm(s.name),s.name,s.code||"");
+    for(let m=1;m<=12;m++){const a=act[s.id+"|"+m]||0,fc=ms.includes(m)?f:0;if(a>0){M[m].got+=a;row.got+=a;const extra=m>=now?Math.max(0,fc-a):0;M[m].fc+=extra;row.total+=a+extra}else if(fc>0){M[m].fc+=fc;row.total+=fc}}});
+  const known=new Set(stocks.map(s=>s.id));
+  mine.forEach(r=>{if(known.has(r.sid))return;const m=+r.date.slice(5,7);if(!(m>=1&&m<=12))return;M[m].got+=r.amount;const row=rowOf("r"+norm(r.name||"?"),r.name||"（削除した銘柄）","");row.got+=r.amount;row.total+=r.amount});
+  const got=M.reduce((a,x)=>a+x.got,0),total=M.reduce((a,x)=>a+x.got+x.fc,0);
+  return {yr,now,M,got,total,rows:[...rows.values()].filter(r=>r.total>0).sort((a,b)=>b.total-a.total),mine}
+}
+function monthBars(M,now){
+  const vals=M.slice(1).map(x=>x.got+x.fc),mx=Math.max(1,...vals);const st=[1,2,5].flatMap(k=>[1,10,100,1e3,1e4,1e5,1e6].map(b=>k*b)).sort((a,b)=>a-b).find(v=>v*5>=mx)||mx/5,top=st*Math.ceil(mx/st);
+  const Wc=340,Hc=204,l=44,r=8,tp=18,bt=26,pw=Wc-l-r,ph=Hc-tp-bt,bw=pw/12,unit=top>=1e4?"万円":"円",fmt=v=>top>=1e4?(v/1e4).toLocaleString("ja-JP",{maximumFractionDigits:1}):v.toLocaleString("ja-JP");
+  let g=`<text x="4" y="${tp-4}" font-size="9" fill="#65746A">(${unit})</text>`;
+  for(let v=0;v<=top+1e-9;v+=st){const y=tp+ph-v/top*ph;g+=`<line x1="${l}" x2="${Wc-r}" y1="${y}" y2="${y}" stroke="#E6E5DA"/><text x="${l-5}" y="${y+3}" text-anchor="end" font-size="9.5" fill="#65746A">${fmt(v)}</text>`}
+  M.slice(1).forEach((x,i)=>{const m=i+1,bx=l+i*bw+bw*.22,w=bw*.56,hg=x.got/top*ph,hf=x.fc/top*ph,y0=tp+ph;
+    if(hg>0)g+=`<rect x="${bx}" y="${y0-hg}" width="${w}" height="${hg}" fill="#D9A83D"/>`;
+    if(hf>0)g+=`<rect x="${bx+.5}" y="${y0-hg-hf+.5}" width="${w-1}" height="${Math.max(0,hf-1)}" fill="#F6E6B8" stroke="#B7792C" stroke-dasharray="2 2"/>`;
+    g+=`<text x="${bx+w/2}" y="${Hc-8}" text-anchor="middle" font-size="9.5" fill="${m===now?"#28583E":"#65746A"}" font-weight="${m===now?700:400}">${m}月</text>`});
+  g+=`<line x1="${l}" x2="${Wc-r}" y1="${tp+ph}" y2="${tp+ph}" stroke="#26372F"/>`;
+  return `<svg viewBox="0 0 ${Wc} ${Hc}" role="img" aria-label="月ごとの配当（受取済みと予想）">${g}</svg>`;
+}
+/* 猫の郵便屋さん：赤いバイクで配当を運ぶ（進み具合のバーの上を走る） */
+function drawPost(t){const cv=$("dPost");if(!cv)return;const c=cv.getContext("2d");c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,40,30);
+  const b=Math.round(Math.abs(Math.sin(t*10))*.6),ol="#3b2f2a";
+  for(let k=0;k<3;k++){const f=(t*1.6+k/3)%1;c.globalAlpha=.7*(1-f);R(c,1-f*2,21-f*3,2+f*2,2+f*2,"#d9dde2");c.globalAlpha=1}
+  if(Math.sin(t*6)>0){R(c,0,13,3,1,"#c9cfd6");R(c,1,16,2,1,"#c9cfd6")}
+  [[9,25],[31,25]].forEach(([wx,wy])=>{circle(c,wx,wy,4,"#2a2a2a");circle(c,wx,wy,2,"#c9c9d1");const a=t*14;R(c,wx+Math.round(Math.cos(a)*2),wy+Math.round(Math.sin(a)*2),1,1,"#2a2a2a");R(c,wx,wy,1,1,"#555")});
+  R(c,3,9+b,11,9,"#d8262c");R(c,3,9+b,11,1,"#f05a5a");R(c,4,17+b,9,1,"#a81c22");R(c,7,11+b,5,1,"#ffffff");R(c,9,11+b,1,4,"#ffffff");R(c,7,13+b,5,1,"#ffffff");
+  R(c,9,19+b,20,3,"#d8262c");R(c,10,18+b,8,1,"#2a2a2a");R(c,12,22+b,12,1,"#b9bec6");R(c,6,22+b,6,1,"#b9bec6");
+  R(c,27,11+b,4,11,"#f4f4f4");R(c,27,11+b,1,11,"#d9dde2");R(c,29,22+b,5,1,"#d8262c");R(c,30,9+b,1,3,"#555");R(c,29,8+b,4,1,"#2a2a2a");
+  R(c,32,12+b,5,5,"#2a2a2a");R(c,33,13+b,3,3,"#4a4a55");
+  R(c,16,9+b,7,8,"#2c3550");R(c,16,11+b,7,1,"#e8e040");R(c,19,9+b,1,8,"#e8e040");R(c,17,16+b,4,3,"#2c3550");R(c,20,18+b,5,2,"#2c3550");R(c,24,18+b,2,2,"#2a2a2a");
+  line(c,22,11+b,7,-.25,"#2c3550",2);R(c,28,9+b,2,2,"#f0c8a0");
+  const hx=16,hy=2+b,fur="#f0b060",dk="#c87a30";
+  R(c,11,9+b,1,1,fur);R(c,11,10+b,2,1,fur);R(c,12,11+b,1,3,fur);R(c,13,13+b,2,2,fur);R(c,11,9+b,1,1,dk);
+  R(c,hx+1,hy+3,8,6,fur);R(c,hx,hy+5,1,3,fur);R(c,hx+9,hy+5,1,3,fur);R(c,hx+2,hy+9,6,1,fur);
+  R(c,hx+1,hy+1,8,3,"#ffffff");R(c,hx+2,hy,6,1,"#ffffff");R(c,hx+1,hy+2,8,1,"#d8262c");R(c,hx+8,hy+3,2,1,"#bfe6f5");
+  R(c,hx+1,hy-2,2,2,fur);R(c,hx+1,hy-3,1,1,fur);R(c,hx+2,hy-2,1,1,"#f2b8c6");R(c,hx+7,hy-2,2,2,fur);R(c,hx+8,hy-3,1,1,fur);R(c,hx+7,hy-2,1,1,"#f2b8c6");
+  R(c,hx+2,hy+4,1,1,dk);R(c,hx+3,hy+4,1,1,dk);
+  R(c,hx+4,hy+5,1,2,ol);R(c,hx+7,hy+5,1,2,ol);R(c,hx+5,hy+7,3,2,"#fff4e6");R(c,hx+6,hy+7,1,1,"#e88a9a");
+  R(c,hx+9,hy+6,2,1,"#8a7a6a");R(c,hx+9,hy+8,2,1,"#8a7a6a");R(c,hx-1,hy+6,1,1,"#8a7a6a");
+}
 function renderCal(){
-  const mm=monthly(),now=new Date().getMonth()+1,yr=new Date().getFullYear(),amts=mm.map(a=>a.reduce((x,y)=>x+y.amt,0)),max=Math.max(...amts);
-  const total=amts.reduce((a,b)=>a+b,0),rest=amts.reduce((a,b,i)=>i>=now?a+b:a,0);
-  const mine=recv.filter(r=>String(r.date).startsWith(yr+"-")),got=mine.reduce((a,r)=>a+r.amount,0),actM=Array(13).fill(0);mine.forEach(r=>{actM[+r.date.slice(5,7)]+=r.amount});
-  $("cTotal").textContent=yen(Math.round(total));$("cRest").textContent=yen(Math.round(rest));$("cGot").textContent=yen(got)+(mine.length?`（${mine.length}件）`:"（まだ記録がありません）");
-  const pct=total?Math.min(100,got/total*100):0;
-  $("pFill").style.width=pct+"%";$("pCoin").style.left=pct+"%";$("pTag").style.left=Math.min(92,Math.max(8,pct))+"%";$("pTag").textContent=pct.toFixed(1)+"%";
-  const cc=$("pCoin").getContext("2d");cc.setTransform(3,0,0,3,0,0);cc.clearRect(0,0,12,12);coinChar(cc,6,5,0);
-  $("cChart").innerHTML=barSvg(amts.slice(1).map((v,i)=>({label:(i+1)+"月",val:v,soft:i+1>=now,hl:i+1===now})));
-  const L=$("cList");L.innerHTML="";
-  for(let m=1;m<=12;m++){const a=amts[m],d=document.createElement("div");d.className="mrow"+(m===now?" now":"")+(a>0||actM[m]?"":" zero");
-    d.innerHTML=`<div class="m">${m}月</div><div class="track"><div class="fill" style="width:${max?a/max*100:0}%"></div></div><div class="num">${a>0?"予想 "+yen(Math.round(a)):"—"}</div>`+(actM[m]?`<div class="act">実績 ${yen(actM[m])}（記録した入金）</div>`:"")+(a>0?`<div class="who">${mm[m].map(x=>esc(x.s.name)+(x.s.acct?"（"+esc(x.s.acct)+"）":"")+" "+yen(Math.round(x.amt))).join(" ・ ")}</div>`:"");
-    L.appendChild(d)}
+  const P=yearPlan(),pct=P.total?Math.min(100,P.got/P.total*100):0;
+  $("dYear").textContent=P.yr+"年";$("dTotal").innerHTML=esc(Math.round(P.total).toLocaleString("ja-JP"))+'<small style="font-size:.9rem">円</small>';$("dGot").textContent=yen(Math.round(P.got));
+  $("dFill").style.width=pct+"%";const pos=Math.min(96,Math.max(6,pct));$("dPost").style.left=pos+"%";$("dTag").style.left=Math.min(88,Math.max(12,pct))+"%";$("dTag").textContent=pct.toFixed(2)+"%";drawPost(curT);
+  $("cChart").innerHTML=monthBars(P.M,P.now);
+  const D=$("dStocks");D.innerHTML=P.rows.length?P.rows.map(r=>`<div class="drow"><i></i><div><div class="nm">${esc(r.name)}</div>${r.code?`<div class="cd">${esc(r.code)}</div>`:""}${r.got>0?`<div class="got">受取済み ${yen(Math.round(r.got))}</div>`:""}</div><div class="am"><span class="num">${yen(Math.round(r.total))}</span><span class="pc num">${(r.total/P.total*100).toFixed(2)}%</span></div></div>`).join(""):'<p class="note">配当のある銘柄がまだありません。</p>';
   const rs=$("rStock");rs.innerHTML="";stocks.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.name+(s.acct?"（"+s.acct+"）":"");rs.appendChild(o)});
   if(!stocks.length){const o=document.createElement("option");o.value="";o.textContent="先に銘柄を登録してください";rs.appendChild(o)}
   if(!$("rDate").value){const d=new Date();$("rDate").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
@@ -2036,6 +2087,7 @@ function frame(now){
   document.querySelectorAll("canvas[data-sector]").forEach(cv=>{
     if(cv.offsetParent===null)return;MOOD=cv.dataset.mood||"";setCrewCtx(stocks.find(x=>x.id===cv.dataset.id),cv.dataset.sector);const k=cv.dataset.sector,f=SCENES[(SECTORS[k]&&SECTORS[k].scene)||k];const cx=cv.getContext("2d"),bi=getBg(cv.dataset.id),nn=Math.min(12,+(cv.dataset.n||0));cx.setTransform(S,0,0,S,0,0);if(imgOk(bi))photoScene(cx,t,nn,bi);else if(f)f(cx,t,nn);
   });
+  if(!$("cal").hidden)drawPost(t);
   if(!reduce)requestAnimationFrame(frame);
 }
 /* 登録済みの価格・配当は起動時に変更しない。 */
