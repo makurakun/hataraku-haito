@@ -499,7 +499,7 @@ const SECTORS={
   retail:{label:"小売",job:"お店の棚に商品を並べて、レジでお客さんに売っています。"},
   bank:{label:"銀行",job:"窓口でお金を預かり、貸し出して利息をかせいでいます。"},
   secur:{label:"証券・投資",job:"株の売り買いを取り次いで、値動きをチャートで見守っています。"},
-  insure:{label:"保険",job:"みんなから保険料を少しずつ預かり、もしものときに保険金を届けています。"}
+  insure:{label:"保険",job:"窓口でお客さんの相談にのり、もしものときに保険金を届けています。"}
 };
 /* 銘柄の候補（主な会社）。11月上旬の参考値：d=会社予想の年間配当、p=株価 */
 const LIST=`8306,三菱UFJフィナンシャル・グループ,bank|8316,三井住友フィナンシャルグループ,bank,180|8411,みずほフィナンシャルグループ,bank|8308,りそなホールディングス,bank|8309,三井住友トラストグループ,bank|7182,ゆうちょ銀行,bank|8331,千葉銀行,bank|8354,ふくおかフィナンシャルグループ,bank|8604,野村ホールディングス,secur|8601,大和証券グループ本社,secur|8473,SBIホールディングス,secur|8697,日本取引所グループ,secur|8766,東京海上ホールディングス,insure|8725,MS&ADインシュアランスグループホールディングス,insure|8630,SOMPOホールディングス,insure|8750,第一生命ホールディングス,insure|7181,かんぽ生命保険,insure|9984,ソフトバンクグループ,secur|8591,オリックス,truck|8593,三菱HCキャピタル,truck,51,1304|8439,東京センチュリー,truck|8566,リコーリース,truck|9064,ヤマトホールディングス,truck|9147,NIPPON EXPRESSホールディングス,truck|5713,住友金属鉱山,mine|5711,三菱マテリアル,mine|5706,三井金属,mine|5016,JX金属,mine|1605,INPEX,oil|5020,ENEOSホールディングス,oil|5019,出光興産,oil|5021,コスモエネルギーホールディングス,oil|1662,石油資源開発,oil|5802,住友電気工業,cable,44,1431|5801,古河電気工業,cable|5803,フジクラ,cable|9432,NTT,telecom|9433,KDDI,telecom|9434,ソフトバンク,telecom|9501,東京電力ホールディングス,energy|9503,関西電力,energy|9502,中部電力,energy|9531,東京ガス,energy|9532,大阪ガス,energy|6501,日立製作所,elec|6758,ソニーグループ,elec|6503,三菱電機,elec|7011,三菱重工業,factory|7012,川崎重工業,factory|7013,IHI,factory|6302,住友重機械工業,factory|6301,小松製作所,factory|6326,クボタ,factory|5401,日本製鉄,steel|5411,JFEホールディングス,steel,80|8729,ソニーフィナンシャルグループ,insure,8|8113,ユニ・チャーム,daily|8219,青山商事,retail|2296,伊藤ハム米久ホールディングス,food|285A,キオクシアホールディングス,semi|4755,楽天グループ,telecom|8035,東京エレクトロン,semi|6857,アドバンテスト,semi|6981,村田製作所,elec|6954,ファナック,factory|6367,ダイキン工業,factory|7974,任天堂,elec|1928,積水ハウス,house|1925,大和ハウス工業,house|5108,ブリヂストン,auto|6902,デンソー,auto|7203,トヨタ自動車,auto|7267,本田技研工業,auto|7201,日産自動車,auto|7269,スズキ,auto|7270,SUBARU,auto|7261,マツダ,auto|7202,いすゞ自動車,auto|7211,三菱自動車工業,auto|4183,三井化学,chem,75|4188,三菱ケミカルグループ,chem,32|4005,住友化学,chem|3407,旭化成,chem|4063,信越化学工業,chem|4042,東ソー,chem,100|4452,花王,daily|4502,武田薬品工業,pharma|4503,アステラス製薬,pharma|4568,第一三共,pharma|4519,中外製薬,pharma|4523,エーザイ,pharma|4507,塩野義製薬,pharma|9101,日本郵船,ship,240|9104,商船三井,ship,205|9107,川崎汽船,ship,120|9110,NSユナイテッド海運,ship|8058,三菱商事,trade|8031,三井物産,trade|8001,伊藤忠商事,trade|8053,住友商事,trade|8002,丸紅,trade|8015,豊田通商,trade|2768,双日,trade|2914,日本たばこ産業,food|2502,アサヒグループホールディングス,food|2503,キリンホールディングス,food|2802,味の素,food|2897,日清食品ホールディングス,food|2269,明治ホールディングス,food|1801,大成建設,build|1802,大林組,build|1803,清水建設,build|1812,鹿島建設,build`.split("|").map(r=>{const [code,name,sector,d,p]=r.split(",");return {code,name,sector,d:d?+d:null,p:p?+p:null}});
@@ -725,6 +725,48 @@ function circle(c,cx,cy,r,col){for(let y=-r;y<=r;y++){const w=Math.round(Math.sq
 
 function ring(c,cx,cy,r,col){const n=Math.max(8,Math.round(r*7));for(let i=0;i<n;i++){const a=i/n*PI*2;R(c,cx+Math.cos(a)*r,cy+Math.sin(a)*r,1,1,col)}}
 const SCENES={
+  insure(c,t,n){
+    R(c,0,0,W,H,"#f3ead8");for(let x=0;x<W;x+=20)R(c,x,0,1,58,"#ece0c8");R(c,0,0,W,3,"#e2d4b8");for(let x=10;x<W;x+=40)R(c,x,0,20,2,"#ffffff");
+    R(c,0,40,W,18,"#e6d6b8");R(c,0,40,W,1,"#d6c3a0");
+    [[6,10],[134,10]].forEach(([x,y],i)=>{R(c,x,y,20,24,"#9aa7a8");R(c,x+1,y+1,18,22,"#bfe6f5");R(c,x+9,y+1,2,22,"#9aa7a8");R(c,x+1,y+11,18,1,"#9aa7a8");if(i===0){R(c,x+3,y+15,4,7,"#9CCB78")}});
+    R(c,30,12,16,20,"#3b6fd6");R(c,32,14,12,16,"#ffffff");for(let k=0;k<4;k++)R(c,34,17+k*3,8-(k%2)*3,1,"#7fb6d6");R(c,36,11,4,2,"#9aa7a8");
+    R(c,114,14,14,10,"#ffffff");R(c,114,14,14,1,"#9aa7a8");R(c,116,17,10,5,"#5ed39a");R(c,117,19,3,1,"#ffffff");
+    R(c,58,6,44,32,"#8a6a4a");R(c,60,8,40,28,"#ffffff");
+    const HEART=[".##.##.","#######","#######",".#####.","..###..","...#..."],pul=Math.sin(t*3)>.4?1:0;
+    HEART.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==="#")R(c,73+x*2-pul,11+y*2-pul,2+pul,2+pul,"#e2574c")}));
+    R(c,75,13,2,2,"#ff9a8e");
+    for(let k=0;k<4;k++){R(c,64+k,26+k,6,2,"#3b6fd6");R(c,90-k,26+k,6,2,"#3b6fd6")}R(c,67,30,26,3,"#3b6fd6");R(c,64,23,3,4,"#3b6fd6");R(c,93,23,3,4,"#3b6fd6");
+    [[44,40],[116,40]].forEach(([x,y])=>{R(c,x-4,y-6,9,6,"#c8914f");R(c,x-4,y-6,9,1,"#a87538");R(c,x-1,y-14,2,8,"#3f9e6e");R(c,x-5,y-13,4,5,"#5aa86f");R(c,x+2,y-16,4,6,"#5aa86f");R(c,x-3,y-18,3,4,"#7cc28a")});
+    R(c,0,72,W,24,"#cbb89a");R(c,0,72,W,1,"#dccaa8");for(let y=78;y<H;y+=6)R(c,0,y,W,1,"#bba886");
+    const seats=[[80,0],[40,1],[120,2]];
+    seats.forEach(([x,who],i)=>{R(c,x-7,46,14,12,"#8a909c");R(c,x-7,46,14,1,"#a9afba");
+      if(who<n){person(c,x,66,{idx:who,shirt:"#2b2f45",hat:"none",noLegs:true});if(i===0){const st=Math.abs(Math.sin(t*2.5));line(c,x+3,57,5,-.6-st*.9,"#2b2f45",2)}}});
+    R(c,0,62,W,10,"#a87538");R(c,0,62,W,2,"#c8914f");R(c,0,72,W,1,"#7b4b2a");for(let x=26;x<W;x+=54)R(c,x,62,2,10,"#8a6a4a");
+    seats.forEach(([x,who],i)=>{const on=who<n;R(c,x+8,52,12,9,"#4a4a55");R(c,x+9,53,10,7,on?(Math.sin(t*2+i)>.5?"#bfe6f5":"#7fb6d6"):"#2c3a52");R(c,x+13,61,2,1,"#4a4a55");
+      R(c,x-18,60,10,2,"#ffffff");R(c,x-17,59,8,1,"#f4f1e6")});
+    if(n){const st=Math.sin(t*2.5)>.85;if(st){R(c,62,58,4,3,"#e2574c");R(c,63,59,2,1,"#ffffff")}else R(c,63,59,2,1,"#e2574c")}
+    crew(c,t,Math.max(0,n-3),8,150,95,"#f2c230","#2b2f45");
+  },
+  steel(c,t,n){
+    R(c,0,0,W,H,"#8c837e");for(let x=0;x<W;x+=32)R(c,x,0,2,72,"#7c736e");
+    for(let x=10;x<W;x+=32){R(c,x,14,16,10,"#5d7fa6");R(c,x+7,14,2,10,"#8c837e")}
+    R(c,0,4,W,4,"#e8b83a");for(let x=0;x<W;x+=8)R(c,x+((t*0)%8),4,4,4,"#4a4038");R(c,0,8,W,1,"#a87538");
+    {const hx=130+Math.round(Math.sin(t*.7)*6);R(c,hx-4,9,9,3,"#e8b83a");R(c,hx,12,1,16,"#4a4038");R(c,hx-2,28,5,2,"#e8b83a");R(c,hx-2,30,1,3,"#e8b83a");R(c,hx-2,32,3,1,"#e8b83a")}
+    R(c,4,30,34,42,"#a8564a");for(let y=30;y<72;y+=4)for(let x=4+(y/4%2)*4;x<38;x+=8)R(c,x,y,1,3,"#8e4438");for(let y=33;y<72;y+=4)R(c,4,y,34,1,"#8e4438");
+    R(c,10,44,22,18,"#3a2a22");for(let k=0;k<5;k++){const h=4+Math.round(Math.abs(Math.sin(t*7+k*1.3))*8);R(c,12+k*4,62-h,3,h,k%2?"#ffb347":"#ff7a2c");R(c,13+k*4,62-Math.max(1,h-4),1,Math.max(1,h-4),"#ffe27a")}
+    R(c,8,26,26,4,"#7a3a30");
+    const tilt=Math.sin(t*.9)>-.45?1:0;const lx=54,ly=22;
+    R(c,lx,ly,22,16,"#5a5a66");R(c,lx-1,ly,24,2,"#77778a");R(c,lx+2,ly+2,18,4,tilt>.2?"#ff9a3c":"#c9583a");R(c,lx+9,ly-8,4,8,"#77778a");R(c,lx-2,ly+6,3,4,"#77778a");
+    if(tilt>.2){for(let y=ly+4;y<58;y++){const x=lx+22+Math.round((y-ly)*.15+Math.sin(y*.7+t*12)*.5);R(c,x,y,3,1,"#ff9a3c");R(c,x+1,y,1,1,"#ffe27a")}
+      for(let k=0;k<8;k++){const f=(t*1.5+k*.125)%1,vx=(k%2?1:-1)*(4+k),x=lx+24+vx*f,y=58-18*f+30*f*f;if(f<.8)R(c,x,y,1,1,k%3?"#ffe27a":"#ffffff")}}
+    R(c,64,58,30,6,"#5a5a66");R(c,66,58,26,2,tilt>.2?"#ff7a2c":"#c9583a");
+    R(c,94,64,66,3,"#4a4a55");for(let x=96;x<W;x+=7){R(c,x,67,4,4,"#77778a");R(c,x+1+Math.floor((t*6)%2),68,1,1,"#c9c9d1")}
+    for(let i=0;i<2;i++){const x=Math.round(94+((t*7+i*40)%80)),f=(x-94)/66,col=f<.35?"#ff7a2c":f<.7?"#d46a4a":"#9aa0aa";R(c,x,58,22,6,col);R(c,x,58,22,1,f<.7?"#ffb347":"#c9cfd6")}
+    R(c,0,72,W,24,"#5a5a66");R(c,0,72,W,1,"#77778a");
+    for(let x=-6;x<W;x+=12)for(let y=0;y<4;y++)R(c,x+y,74+y,6,1,"#f2c230");for(let x=0;x<W;x+=12)R(c,x+6,74,6,4,"rgba(0,0,0,0)");R(c,0,78,W,1,"#4a4a55");
+    if(n){person(c,120,88,{hat:"#f4c95d",goggle:true});line(c,114,79,14,-2.5+Math.sin(t*2)*.1,"#77778a",1)}
+    crew(c,t,n-1,8,104,95,"#9aa0aa");
+  },
   trade(c,t,n){
     R(c,0,0,W,H,"#ece7dc");for(let x=0;x<W;x+=20)R(c,x,0,1,46,"#e0d9ca");R(c,0,0,W,2,"#f8f6f0");for(let x=6;x<W;x+=26)R(c,x,0,10,1,"#ffffff");
     R(c,30,3,100,36,"#5a4636");R(c,32,5,96,32,"#4f86c6");
@@ -749,23 +791,6 @@ const SCENES={
     back.forEach((x,i)=>{const j=slots.findIndex(s=>s[0]===x&&s[1]===64);seat(x,64,false,j<k?j+1:null)});
     front.forEach((x,i)=>{const j=slots.findIndex(s=>s[0]===x&&s[1]===90);seat(x,90,true,j<k?j+1:null)});
     if(n){person(c,146,74);line(c,141,63,22,-2.35+Math.sin(t*2)*.1,"#8b5a2b",1)}
-  },
-  steel(c,t,n){
-    R(c,0,0,W,H,"#2b2526");for(let x=0;x<W;x+=20){R(c,x,10,19,62,"#332c2d");for(let y=14;y<70;y+=10)R(c,x+2,y,1,1,"#4a4040")}
-    R(c,0,6,W,4,"#e8b83a");for(let x=0;x<W;x+=6)R(c,x,6,3,4,"#3a3030");R(c,0,10,W,1,"#8a6a2a");
-    {const hx=136+Math.round(Math.sin(t*.8)*3);R(c,hx-3,10,8,3,"#e8b83a");for(let y=13;y<34;y+=2)R(c,hx,y,1,1,"#9a8a6a");R(c,hx-2,34,5,2,"#e8b83a");R(c,hx-2,36,1,3,"#e8b83a");R(c,hx-2,38,3,1,"#e8b83a")}
-    R(c,4,30,40,40,"#6a3328");for(let y=30;y<70;y+=4)for(let x=4+(y/4%2)*4;x<44;x+=8)R(c,x,y,7,3,"#7c3e2f");
-    R(c,10,42,28,20,"#1a1010");for(let k=0;k<7;k++){const h=5+Math.round(Math.abs(Math.sin(t*7+k*1.1))*10);R(c,11+k*4,62-h,3,h,k%2?"#ff9a3c":"#ff6a2c");R(c,12+k*4,62-Math.max(1,h-5),1,Math.max(1,h-5),"#ffe27a")}
-    c.globalAlpha=.22;circle(c,80,44,30,"#ff7a2c");c.globalAlpha=.25;circle(c,80,44,18,"#ffb347");c.globalAlpha=1;
-    R(c,58,14,44,26,"#4a4446");R(c,56,14,48,3,"#5e5658");R(c,62,18,36,18,"#ff7a2c");R(c,66,20,28,14,"#ffb347");R(c,72,22,16,10,"#ffe27a");
-    for(let y=36;y<62;y++){const x=78+Math.sin(y*.7+t*12)*.7;R(c,x,y,4,1,"#ff9a3c");R(c,x+1,y,2,1,"#ffe27a")}
-    R(c,62,62,36,8,"#4a4446");R(c,64,62,32,3,"#ff7a2c");R(c,68,62,24,1,"#ffe27a");
-    for(let k=0;k<14;k++){const f=(t*1.3+k*.071)%1,vx=(k%2?1:-1)*(5+k*1.3),x=80+vx*f,y=60-26*f+44*f*f;if(f<.85)R(c,x,y,1,1,k%3?"#ffe27a":"#ffffff")}
-    R(c,110,40,40,30,"#3e3638");R(c,110,40,40,2,"#5e5658");for(let i=0;i<3;i++)R(c,114+i*12,46,9,10,"#4a4446");R(c,116,48,5,2,Math.sin(t*4)>0?"#5ed39a":"#264");
-    R(c,0,70,W,26,"#3a3434");R(c,0,70,W,1,"#4a4446");
-    for(let x=-8;x<W+8;x+=8)for(let y=0;y<6;y++)R(c,x+y,90+y,4,1,"#f2c230");R(c,0,89,W,1,"#2a2424");
-    crew(c,t,n-1,8,104,86,"#8a8f98");
-    if(n){person(c,124,86,{shirt:"#c9c9d1",goggle:true});line(c,118,77,16,-2.6,"#8a8f98",1)}
   },
   elec(c,t,n){
     R(c,0,0,W,H,"#d6e4ef");for(let x=0;x<W;x+=24){R(c,x+4,6,16,12,"#9fc3df");R(c,x+11,6,2,12,"#d6e4ef")}R(c,0,0,W,3,"#b9cde0");
@@ -940,20 +965,6 @@ const SCENES={
     for(let k=0;k<7;k++){const f=(t*.25+k/7)%1,x=30+k*16+Math.sin(f*8+k)*4,y=56-f*56,r=1+(k%3);c.globalAlpha=1-f*.8;ring(c,x,y,r,"#ffffff");R(c,x-r+1,y-r+1,1,1,"#ffffff");c.globalAlpha=1}
     if(n){person(c,144,80,{});R(c,136,69,4,5,"#f4f1e6");R(c,136,69,4,1,"#8b5a2b")}
     crew(c,t,n-1,6,130,95,"#f2b8c6");
-  },
-  insure(c,t,n){
-    bands(c,["#7d8fa8","#93a3ba","#aab7c9"],70);
-    for(let i=0;i<4;i++){const x=((i*52+t*4)%220)-30;R(c,x,6+(i%2)*4,26,6,"#6b7a90");R(c,x+5,3+(i%2)*4,15,4,"#6b7a90")}
-    for(let x=0;x<W;x+=14){const h=10+((x*5)%9);R(c,x,70-h,11,h,"#8a96ab");for(let y=70-h+3;y<68;y+=4)R(c,x+3,y,2,2,"#a9b4c6")}
-    R(c,0,70,W,26,"#6f8a5c");R(c,0,70,W,2,"#85a46e");
-    R(c,66,54,28,16,"#f3e3c2");for(let r=0;r<8;r++)R(c,64+r*1.75,46+r,32-r*3.5,1,"#c95d55");R(c,64,54,32,1,"#a8433c");R(c,77,61,6,9,"#8b5a2b");R(c,69,58,5,5,"#ffe9a8");R(c,86,58,5,5,"#ffe9a8");
-    for(let i=0;i<46;i++){const x=(i*37+11)%160,y=((t*55+i*23)%86)-6;if(x>48&&x<112&&y>22)continue;R(c,x,y,1,3,"#d4e2f4")}
-    for(let i=0;i<6;i++){const f=(t*2+i*.37)%1,x=(i*29+5)%160;if(x>48&&x<112)continue;c.globalAlpha=1-f;R(c,x-1-f*2,72,2+f*4,1,"#d4e2f4");c.globalAlpha=1}
-    for(let dy=0;dy<=12;dy++){const hw=Math.round(32*Math.sqrt(1-((12-dy)/12.5)**2));for(let x=80-hw;x<80+hw;x++)R(c,x,14+dy,1,1,Math.floor((x-48)/8)%2?"#fff1e8":"#e2574c")}
-    for(let x=49;x<111;x+=8){R(c,x,27,6,1,"#e2574c")}R(c,79,10,2,4,"#5a4636");
-    R(c,79,27,2,19,"#5a4636");
-    if(n){person(c,104,74,{mood:"happy"})}
-    crew(c,t,n-1,6,150,93,"#f2c230");
   },
   secur(c,t,n){
     R(c,0,0,W,H,"#1f2a44");
