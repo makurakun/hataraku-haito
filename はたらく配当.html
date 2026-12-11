@@ -105,6 +105,7 @@ input,select{font:inherit;color:var(--fg);background:var(--panel);border:1px sol
 .chk input{width:auto;accent-color:var(--gold)}
 .s{font-size:.82rem;color:var(--mute)}
 .warn{color:var(--bad);font-size:.75rem}
+.acct.us{border-color:#3c6fb4;color:#3c6fb4}
 .acct{display:inline-block;font-size:.65rem;font-weight:500;border:1px solid var(--gold);color:var(--gold);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px;line-height:1.5}
 .pick{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;text-align:center}
 .scanacts{display:flex;gap:10px;flex-wrap:wrap}
@@ -307,24 +308,28 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
     <h1 id="fTitle">銘柄を追加</h1>
     <form id="form" novalidate>
       <div class="ac">
-        <label>会社名か銘柄コード<input id="fName" required autocomplete="off" placeholder="例：住友、三菱、トヨタ、5802" role="combobox" aria-autocomplete="list" aria-controls="sug"></label>
+        <label>会社名か銘柄コード<input id="fName" required autocomplete="off" placeholder="例：住友、トヨタ、5802、コカ・コーラ、VYM" role="combobox" aria-autocomplete="list" aria-controls="sug"></label>
         <ul id="sug" class="sug" role="listbox" hidden></ul>
       </div>
       <p class="note" id="fRef" hidden></p>
       <div class="two">
-        <label>銘柄コード<input id="fCode" inputmode="numeric" placeholder="5802"></label>
+        <label>銘柄コード・ティッカー<input id="fCode" autocapitalize="characters" autocomplete="off" placeholder="5802、KO"></label>
         <label>職場<select id="fSector"></select></label>
       </div>
-      <label>口座<select id="fAcct"><option value="">指定なし</option><option value="特定">特定</option><option value="NISA">NISA</option><option value="一般">一般</option></select></label>
       <div class="two">
-        <label>株数<input id="fShares" type="number" min="1" step="1" placeholder="100"></label>
-        <label>買った株価（円）<input id="fPrice" type="number" min="0" step="0.1" placeholder="1431"></label>
+        <label>口座<select id="fAcct"><option value="">指定なし</option><option value="特定">特定</option><option value="NISA">NISA</option><option value="一般">一般</option></select></label>
+        <label>通貨<select id="fCcy"><option value="JPY">円（日本株・国内ETF）</option><option value="USD">ドル（米国株・米国ETF）</option></select></label>
       </div>
-      <label>今の株価（円・入れると含み損益を計算）<input id="fCur" type="number" min="0" step="0.1" placeholder="わからなければ空でOK"></label>
-      <div><div class="lbl" style="margin-bottom:6px">配当が入る月</div><div class="mchips" id="fMonths"></div><p class="note" style="margin-top:6px">3月決算の会社は、たいてい6月と12月に入ります。</p></div>
+      <p class="note" id="fFx" hidden></p>
+      <div class="two">
+        <label><span id="fShLbl">株数</span><input id="fShares" type="number" min="1" step="1" placeholder="100"></label>
+        <label>買った株価（<span class="ccyU">円</span>）<input id="fPrice" type="number" min="0" step="0.1" placeholder="1431"></label>
+      </div>
+      <label>今の株価（<span class="ccyU">円</span>・入れると含み損益を計算）<input id="fCur" type="number" min="0" step="0.1" placeholder="わからなければ空でOK"></label>
+      <div><div class="lbl" style="margin-bottom:6px">配当が入る月</div><div class="mchips" id="fMonths"></div><p class="note" style="margin-top:6px" id="fMonNote">3月決算の会社は、たいてい6月と12月に入ります。</p></div>
       <div class="two">
         <label>配当利回り（%・今の株価ベース）<input id="fYield" type="number" min="0" step="0.01" placeholder="3.07"></label>
-        <label>1株あたり配当（円/年）<input id="fDps" type="number" min="0" step="0.01" placeholder="44"></label>
+        <label>1株あたり配当（<span class="ccyU">円</span>/年）<input id="fDps" type="number" min="0" step="0.01" placeholder="44"></label>
       </div>
       <p class="note">配当はどちらか片方でOK。もう片方は自動で計算します。利回りはiSPEEDや株探の銘柄画面に出ている「配当利回り」をそのまま入れてください。</p>
       <a class="linkbtn" id="fKabu" target="_blank" rel="noopener noreferrer" hidden><span>株探で今の株価・利回りを見る</span><span>↗</span></a>
@@ -346,7 +351,7 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
     </div>
     <div class="chart" id="cChart"></div>
     <div class="legend"><span><i class="sw got"></i>受取済み（記録した入金）</span><span><i class="sw yet"></i>予想</span></div>
-    <p class="note">予想は、今持っている株の年間配当を配当月で分けた目安を、税引後（NISAは非課税、ほかは20.315%を引いた額）にしたものです。過ぎた月で入金を記録していない分も「予想」で表示します。</p>
+    <p class="note">予想は、今持っている株の年間配当を配当月で分けた目安を、税引後（NISAは非課税、ほかは20.315%を引いた額。米国株・米国ETFは先に米国で10%引かれます）にしたものです。米国株は1ドル=設定のレートで円にしています。過ぎた月で入金を記録していない分も「予想」で表示します。</p>
     <h2>銘柄ごと（受取済み＋予想）</h2>
     <div class="cell dlist" id="dStocks"></div>
     <h2>受け取った配当を記録</h2>
@@ -392,7 +397,7 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
     <div class="bar"><button class="back" id="portBack" type="button">‹ 戻る</button></div>
     <h1>資産の内訳</h1>
     <div class="hero"><div class="stats"><div><div class="lbl">評価額</div><div class="big num" id="pValue"></div></div><div><div class="lbl">含み損益（率）</div><div class="mid num" id="pGain"></div><div class="gain num" id="pGainPct"></div></div></div></div>
-    <div class="chart donut"><div class="pmodes" id="pModes" role="group" aria-label="内訳の分け方"><button type="button" data-m="stock">個別</button><button type="button" data-m="sector">業種</button><button type="button" data-m="acct">口座</button></div>
+    <div class="chart donut"><div class="pmodes" id="pModes" role="group" aria-label="内訳の分け方"><button type="button" data-m="stock">個別</button><button type="button" data-m="sector">業種</button><button type="button" data-m="acct">口座</button><button type="button" data-m="region">国・ETF</button></div>
       <div id="pDonut"></div>
       <div class="pother"><span class="s">［その他］にまとめる基準</span><button type="button" class="pstep" id="pOthMinus" aria-label="基準を下げる">−</button><span class="num" id="pOthVal"></span><button type="button" class="pstep" id="pOthPlus" aria-label="基準を上げる">＋</button></div></div>
     <div class="cell" id="pLegend"></div>
@@ -444,6 +449,9 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
       <p class="note" id="cfgPrev" style="color:var(--fg)"></p>
       <h2>年間配当の目標</h2>
       <label>目標金額（円・税引前、0で表示しない）<input id="cfgGoal" type="number" min="0" step="10000" inputmode="numeric" placeholder="例：120000"></label>
+      <h2>ドル円の為替レート</h2>
+      <p class="note">米国株・米国ETFの金額を円に直すときに使います。自動では更新しないので、ときどき今のレートに直してください。損益は買ったときと今を同じレートで計算します（為替の損益は含みません）。</p>
+      <label>1ドル＝何円か<input id="cfgUsd" type="number" min="50" max="400" step="0.01" inputmode="decimal" placeholder="150"></label>
     </div>
     <div class="cell" style="display:flex;flex-direction:column;gap:10px">
       <h2>バックアップ</h2>
@@ -501,6 +509,7 @@ const SECTORS={
   energy:{label:"電力・ガス",job:"風車や発電所でつくった電気を、電線でみんなの家に届けています。"},
   cable:{label:"電線・ケーブル",job:"電柱にのぼって、電線や光ファイバーをつないでいます。光の粒が線の中を走っています。"},
   telecom:{label:"通信",job:"アンテナから電波を飛ばして、スマホやネットをつないでいます。"},
+  it:{label:"IT・ソフトウェア",job:"サーバーを動かしながら、アプリやクラウドのプログラムを書いています。"},
   factory:{label:"機械・製造",job:"工場のラインで製品を組み立て、箱に詰めて出荷しています。"},
   elec:{label:"電機",job:"ロボットと一緒に、家電や電子部品を組み立てています。"},
   semi:{label:"半導体",job:"クリーンルームで、半導体のチップを作っています。"},
@@ -521,11 +530,41 @@ const SECTORS={
   retail:{label:"小売",job:"お店の棚に商品を並べて、レジでお客さんに売っています。"},
   bank:{label:"銀行",job:"窓口でお金を預かり、貸し出して利息をかせいでいます。"},
   secur:{label:"証券・投資",job:"株の売り買いを取り次いで、値動きをチャートで見守っています。"},
-  insure:{label:"保険",job:"窓口でお客さんの相談にのり、もしものときに保険金を届けています。"}
+  insure:{label:"保険",job:"窓口でお客さんの相談にのり、もしものときに保険金を届けています。"},
+  etf:{label:"ETF（詰め合わせ）",job:"いろいろな会社の株を少しずつ箱に詰めて、ひとつの大きな詰め合わせにしています。"}
 };
 /* 銘柄の候補（主な会社）。11月上旬の参考値：d=会社予想の年間配当、p=株価 */
 const LIST=`8306,三菱UFJフィナンシャル・グループ,bank|8316,三井住友フィナンシャルグループ,bank,180|8411,みずほフィナンシャルグループ,bank|8308,りそなホールディングス,bank|8309,三井住友トラストグループ,bank|7182,ゆうちょ銀行,bank|8331,千葉銀行,bank|8354,ふくおかフィナンシャルグループ,bank|8604,野村ホールディングス,secur|8601,大和証券グループ本社,secur|8473,SBIホールディングス,secur|8697,日本取引所グループ,secur|8766,東京海上ホールディングス,insure|8725,MS&ADインシュアランスグループホールディングス,insure|8630,SOMPOホールディングス,insure|8750,第一生命ホールディングス,insure|7181,かんぽ生命保険,insure|9984,ソフトバンクグループ,secur|8591,オリックス,truck|8593,三菱HCキャピタル,truck,51,1304|8439,東京センチュリー,truck|8566,リコーリース,truck|9064,ヤマトホールディングス,truck|9147,NIPPON EXPRESSホールディングス,truck|5713,住友金属鉱山,mine|5711,三菱マテリアル,mine|5706,三井金属,mine|5016,JX金属,mine|1605,INPEX,oil|5020,ENEOSホールディングス,oil|5019,出光興産,oil|5021,コスモエネルギーホールディングス,oil|1662,石油資源開発,oil|5802,住友電気工業,cable,44,1431|5801,古河電気工業,cable|5803,フジクラ,cable|9432,NTT,telecom|9433,KDDI,telecom|9434,ソフトバンク,telecom|9501,東京電力ホールディングス,energy|9503,関西電力,energy|9502,中部電力,energy|9531,東京ガス,energy|9532,大阪ガス,energy|6501,日立製作所,elec|6758,ソニーグループ,elec|6503,三菱電機,elec|7011,三菱重工業,defense|7012,川崎重工業,defense|7013,IHI,factory|6302,住友重機械工業,factory|6301,小松製作所,factory|6326,クボタ,factory|5401,日本製鉄,steel|5411,JFEホールディングス,steel,80|8729,ソニーフィナンシャルグループ,insure,8|8113,ユニ・チャーム,daily|8219,青山商事,retail|2296,伊藤ハム米久ホールディングス,food|285A,キオクシアホールディングス,semi|4755,楽天グループ,telecom|8035,東京エレクトロン,semi|6857,アドバンテスト,semi|6981,村田製作所,elec|6954,ファナック,factory|6367,ダイキン工業,factory|7974,任天堂,elec|1928,積水ハウス,house|1925,大和ハウス工業,house|5108,ブリヂストン,auto|6902,デンソー,auto|7203,トヨタ自動車,auto|7267,本田技研工業,auto|7201,日産自動車,auto|7269,スズキ,auto|7270,SUBARU,auto|7261,マツダ,auto|7202,いすゞ自動車,auto|7211,三菱自動車工業,auto|4183,三井化学,chem,75|4188,三菱ケミカルグループ,chem,32|4005,住友化学,chem|3407,旭化成,chem|4063,信越化学工業,chem|4042,東ソー,chem,100|4452,花王,daily|4502,武田薬品工業,pharma|4503,アステラス製薬,pharma|4568,第一三共,pharma|4519,中外製薬,pharma|4523,エーザイ,pharma|4507,塩野義製薬,pharma|9101,日本郵船,ship,240|9104,商船三井,ship,205|9107,川崎汽船,ship,120|9110,NSユナイテッド海運,ship|8058,三菱商事,trade|8031,三井物産,trade|8001,伊藤忠商事,trade|8053,住友商事,trade|8002,丸紅,trade|8015,豊田通商,trade|2768,双日,trade|2914,日本たばこ産業,food|2502,アサヒグループホールディングス,food|2503,キリンホールディングス,food|2802,味の素,food|2897,日清食品ホールディングス,food|2269,明治ホールディングス,food|1801,大成建設,build|1802,大林組,build|1803,清水建設,build|1812,鹿島建設,build|6208,石川製作所,defense|6203,豊和工業,defense|7721,東京計器,defense|9348,ispace,space|5595,QPS研究所,space|186A,アストロスケールホールディングス,space|290A,Synspective,space|6702,富士通,quantum|6701,日本電気,quantum|3687,フィックスターズ,quantum`.split("|").map(r=>{const [code,name,sector,d,p]=r.split(",");return {code,name,sector,d:d?+d:null,p:p?+p:null}});
-const SEC_WORDS=[["quantum",/量子|クオンタム/],["space",/宇宙|スペース|アストロ|ロケット|衛星/],["defense",/防衛|豊和|石川製作所/],["bank",/銀行|フィナンシャル|信託/],["insure",/保険|生命|損保|海上日動|火災/],["secur",/証券|取引所|アセット|投資/],["trade",/商事|物産|通商/],["oil",/石油|オイル|ENEOS|出光|INPEX/i],["chem",/化学|化成|ケミカル/],["energy",/電力|ガス/],["pharma",/製薬|薬品|ファーマ/],["auto",/自動車|タイヤ|ゴム/],["food",/食品|製菓|製パン|ビール|乳業|ハム|飲料|水産|製粉|フーズ/],["ship",/海運|汽船|郵船|商船/],["steel",/製鉄|鉄鋼|製鋼|スチール/],["build",/建設|工務店|土木|建工|組$/],["house",/ハウス|住宅|ホーム|不動産/],["retail",/百貨店|ストア|マート|ドラッグ|リテイリング|ショップ/],["daily",/化粧品|トイレタリー|花王|ユニ・チャーム/],["cable",/電線|ケーブル/],["semi",/半導体|セミコン|エレクトロン/],["elec",/電機|電気|電子|エレクトロ/],["telecom",/通信|テレコム|モバイル/],["mine",/鉱山|鉱業|金属|マテリアル/],["truck",/リース|運輸|物流|運送|鉄道|陸運/]];
+/* 米国株・ETF・IT の候補。m=配当が入る月の目安（米国は支払月）、ccy=通貨 */
+const Q1="1.4.7.10",Q2="2.5.8.11",Q3="3.6.9.12",MO="1.2.3.4.5.6.7.8.9.10.11.12";
+LIST.push(...`KO,コカ・コーラ,food,4.7.10.12,USD|PEP,ペプシコ,food,1.3.6.9,USD|MO,アルトリア・グループ,food,${Q1},USD|PM,フィリップ・モリス・インターナショナル,food,${Q1},USD|MDLZ,モンデリーズ・インターナショナル,food,${Q1},USD
+PG,プロクター・アンド・ギャンブル,daily,${Q2},USD|CL,コルゲート・パーモリーブ,daily,${Q2},USD|KMB,キンバリー・クラーク,daily,${Q1},USD
+JNJ,ジョンソン・エンド・ジョンソン,pharma,${Q3},USD|PFE,ファイザー,pharma,${Q3},USD|ABBV,アッヴィ,pharma,${Q2},USD|MRK,メルク,pharma,${Q1},USD|LLY,イーライリリー,pharma,${Q3},USD|AMGN,アムジェン,pharma,${Q3},USD|BMY,ブリストル・マイヤーズ スクイブ,pharma,${Q2},USD
+XOM,エクソンモービル,oil,${Q3},USD|CVX,シェブロン,oil,${Q3},USD
+T,AT&T,telecom,${Q2},USD|VZ,ベライゾン・コミュニケーションズ,telecom,${Q2},USD|CSCO,シスコシステムズ,telecom,${Q1},USD
+MSFT,マイクロソフト,it,${Q3},USD|GOOGL,アルファベット A,it,${Q3},USD|GOOG,アルファベット C,it,${Q3},USD|META,メタ・プラットフォームズ,it,${Q3},USD|ORCL,オラクル,it,${Q1},USD|CRM,セールスフォース,it,${Q1},USD|ADBE,アドビ,it,,USD|ACN,アクセンチュア,it,${Q2},USD
+AAPL,アップル,elec,${Q2},USD|NVDA,エヌビディア,semi,${Q1},USD|AVGO,ブロードコム,semi,${Q3},USD|TXN,テキサス・インスツルメンツ,semi,${Q2},USD|QCOM,クアルコム,semi,${Q3},USD|INTC,インテル,semi,,USD|AMD,アドバンスト・マイクロ・デバイシズ,semi,,USD|TSM,台湾積体電路製造（TSMC）,semi,${Q1},USD
+IBM,IBM,quantum,${Q3},USD|IONQ,イオンキュー,quantum,,USD|RGTI,リゲッティ・コンピューティング,quantum,,USD
+AMZN,アマゾン・ドット・コム,retail,,USD|WMT,ウォルマート,retail,1.4.5.9,USD|COST,コストコ・ホールセール,retail,${Q2},USD|HD,ホーム・デポ,retail,${Q3},USD|MCD,マクドナルド,retail,${Q3},USD|SBUX,スターバックス,retail,${Q2},USD|TGT,ターゲット,retail,${Q3},USD
+JPM,JPモルガン・チェース,bank,${Q1},USD|BAC,バンク・オブ・アメリカ,bank,${Q3},USD|WFC,ウェルズ・ファーゴ,bank,${Q3},USD|C,シティグループ,bank,${Q2},USD
+GS,ゴールドマン・サックス,secur,${Q3},USD|MS,モルガン・スタンレー,secur,${Q2},USD|BLK,ブラックロック,secur,${Q3},USD|V,ビザ,secur,${Q3},USD|MA,マスターカード,secur,${Q2},USD
+MET,メットライフ,insure,${Q3},USD|AFL,アフラック,insure,${Q3},USD|PRU,プルデンシャル・ファイナンシャル,insure,${Q3},USD
+MMM,スリーエム,factory,${Q3},USD|CAT,キャタピラー,factory,${Q2},USD|HON,ハネウェル,factory,${Q3},USD|GE,GEエアロスペース,factory,${Q1},USD|DE,ディア・アンド・カンパニー,factory,${Q2},USD
+LMT,ロッキード・マーチン,defense,${Q3},USD|RTX,RTX,defense,${Q3},USD|NOC,ノースロップ・グラマン,defense,${Q3},USD|GD,ゼネラル・ダイナミクス,defense,${Q2},USD
+BA,ボーイング,space,,USD|RKLB,ロケット・ラボ,space,,USD
+TSLA,テスラ,auto,,USD|GM,ゼネラル・モーターズ,auto,${Q3},USD|F,フォード・モーター,auto,${Q3},USD
+NEE,ネクステラ・エナジー,energy,${Q3},USD|DUK,デューク・エナジー,energy,${Q3},USD|SO,サザン・カンパニー,energy,${Q3},USD
+DOW,ダウ,chem,${Q3},USD|FCX,フリーポート・マクモラン,mine,${Q2},USD|NUE,ニューコア,steel,${Q2},USD
+UPS,ユナイテッド・パーセル・サービス,truck,${Q3},USD|UNP,ユニオン・パシフィック,truck,${Q3},USD
+O,リアルティ・インカム,house,${MO},USD|AMT,アメリカン・タワー,telecom,${Q1},USD|PLD,プロロジス,house,${Q3},USD
+VYM,バンガード 米国高配当株式ETF,etf,${Q3},USD|HDV,iシェアーズ コア 米国高配当株 ETF,etf,${Q3},USD|SPYD,SPDR ポートフォリオ S&P500 高配当株式ETF,etf,${Q3},USD|SCHD,シュワブ 米国配当株式ETF,etf,${Q3},USD|VIG,バンガード 米国増配株式ETF,etf,${Q3},USD|DGRO,iシェアーズ コア 配当成長 ETF,etf,${Q3},USD
+VOO,バンガード S&P500 ETF,etf,${Q3},USD|IVV,iシェアーズ コア S&P500 ETF,etf,${Q3},USD|SPY,SPDR S&P500 ETF,etf,${Q1},USD|VTI,バンガード トータル・ストック・マーケットETF,etf,${Q3},USD|VT,バンガード トータル・ワールド・ストックETF,etf,${Q3},USD|QQQ,インベスコ QQQ トラスト,etf,${Q3},USD
+JEPI,JPモルガン 米国株式・プレミアム・インカムETF,etf,${MO},USD|JEPQ,JPモルガン ナスダック・プレミアム・インカムETF,etf,${MO},USD|QYLD,グローバルX NASDAQ100・カバード・コール ETF,etf,${MO},USD
+AGG,iシェアーズ コア 米国総合債券市場 ETF,etf,${MO},USD|BND,バンガード 米国トータル債券市場ETF,etf,${MO},USD|TLT,iシェアーズ 米国国債 20年超 ETF,etf,${MO},USD|VNQ,バンガード 米国REIT ETF,etf,${Q3},USD
+1306,NEXT FUNDS TOPIX連動型上場投信,etf,7,JPY|1321,NEXT FUNDS 日経225連動型上場投信,etf,7,JPY|1489,NEXT FUNDS 日経平均高配当株50指数連動型上場投信,etf,${Q1},JPY|1577,NEXT FUNDS 野村日本株高配当70連動型上場投信,etf,${Q1},JPY|1478,iシェアーズ MSCI ジャパン高配当利回り ETF,etf,2.8,JPY|1698,上場インデックスファンド日本高配当（東証配当フォーカス100）,etf,${Q1},JPY|1343,NEXT FUNDS 東証REIT指数連動型上場投信,etf,${Q2},JPY
+2558,MAXIS米国株式（S&P500）上場投信,etf,6.12,JPY|2559,MAXIS全世界株式（オール・カントリー）上場投信,etf,6.12,JPY|1655,iシェアーズ S&P 500 米国株 ETF,etf,2.8,JPY
+4307,野村総合研究所,it,6.12,JPY|9719,SCSK,it,6.12,JPY|3626,TIS,it,6.12,JPY|4684,オービック,it,6.12,JPY|4704,トレンドマイクロ,it,3,JPY|2327,日鉄ソリューションズ,it,6.12,JPY|8056,BIPROGY,it,6.12,JPY|4689,LINEヤフー,it,6,JPY`.split(/[|\n]/).map(r=>{const [code,name,sector,m,ccy]=r.split(",");return {code,name,sector,d:null,p:null,m:m?m.split(".").map(Number):null,ccy}}).filter(x=>!LIST.some(y=>y.code===x.code)));
+const SEC_WORDS=[["etf",/ETF|上場投信|上場インデックス|NEXT ?FUNDS|MAXIS|iシェアーズ|ｉシェアーズ|インデックスファンド|バンガード|SPDR|グローバルX|上場ファンド/i],["quantum",/量子|クオンタム/],["space",/宇宙|スペース|アストロ|ロケット|衛星/],["defense",/防衛|豊和|石川製作所/],["bank",/銀行|フィナンシャル|信託/],["insure",/保険|生命|損保|海上日動|火災/],["secur",/証券|取引所|アセット|投資/],["trade",/商事|物産|通商/],["oil",/石油|オイル|ENEOS|出光|INPEX/i],["chem",/化学|化成|ケミカル/],["energy",/電力|ガス/],["pharma",/製薬|薬品|ファーマ/],["auto",/自動車|タイヤ|ゴム/],["food",/食品|製菓|製パン|ビール|乳業|ハム|飲料|水産|製粉|フーズ/],["ship",/海運|汽船|郵船|商船/],["steel",/製鉄|鉄鋼|製鋼|スチール/],["build",/建設|工務店|土木|建工|組$/],["house",/ハウス|住宅|ホーム|不動産/],["retail",/百貨店|ストア|マート|ドラッグ|リテイリング|ショップ/],["daily",/化粧品|トイレタリー|花王|ユニ・チャーム/],["cable",/電線|ケーブル/],["semi",/半導体|セミコン|エレクトロン/],["elec",/電機|電気|電子|エレクトロ/],["telecom",/通信|テレコム|モバイル/],["it",/ソフト|システム|情報|データ|クラウド|ソリューション|ネットワーク|IT$/],["mine",/鉱山|鉱業|金属|マテリアル/],["truck",/リース|運輸|物流|運送|鉄道|陸運/]];
 const guessSector=name=>{const t=String(name||"");const h=SEC_WORDS.find(([,re])=>re.test(t));return h?h[0]:"factory"};
 const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[・\s]/g,"").replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const SAMPLE=[
@@ -552,27 +591,39 @@ function save(){stampAll();try{localStorage.setItem(KEY,JSON.stringify(stocks));
 const PriceFeed={provider:"manual",label:"手入力",auto:false,async refresh(){return {ok:false,reason:"株価の自動取得は使っていません"}}};
 
 const yen=(n,d=0)=>n.toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d})+"円";
-const annual=s=>s.shares*s.dps;
+/* 米国株・米国ETFはドル建てで持ち、円にするときは設定の為替レートを使う */
+const isUS=s=>!!s&&s.ccy==="USD";
+const usdRate=()=>typeof CFG!=="undefined"&&CFG.usd>0?CFG.usd:150;
+const fxOf=s=>isUS(s)?usdRate():1;
+const usd=(n,d=2)=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=(s,v)=>isUS(s)?usd(v,Math.abs(v)>=1000&&v%1===0?0:2):yen(v,v%1?1:0);
+const US_CODE=/^[A-Z]{1,5}([.-][A-Z])?$/,JP_CODE=/^[0-9][0-9A-Z]{3,4}$/;
+const codeCcy=c=>US_CODE.test(String(c||"").trim().normalize("NFKC").toUpperCase())?"USD":"JPY";
+const rnd=(s,v)=>isUS(s)?Math.round(v*100)/100:Math.round(v*10)/10;
+const annual=s=>s.shares*s.dps*fxOf(s);
 const DEC=new Set(["8113","4755","2914","2502","2503","4452","1605","5108","4519","9147"]);
-const defMonths=code=>DEC.has(code)?[3,9]:[6,12];
+const defMonths=code=>US_CODE.test(String(code||""))?[3,6,9,12]:DEC.has(code)?[3,9]:[6,12];
 const monthsOf=s=>Array.isArray(s.months)&&s.months.length?s.months:[6,12];
-const gainOf=s=>s.cur>0&&s.price>0?(s.cur-s.price)*s.shares:null;
+const gainOf=s=>s.cur>0&&s.price>0?(s.cur-s.price)*s.shares*fxOf(s):null;
 const signYen=n=>(n>0?"+":n<0?"−":"±")+yen(Math.abs(Math.round(n)));
-const valueOf=s=>s.shares*(s.cur>0?s.cur:(s.price||0));
+const valueOf=s=>s.shares*(s.cur>0?s.cur:(s.price||0))*fxOf(s);
+const costOf=s=>s.shares*(s.price||0)*fxOf(s);
+/* 税引後の割合：米国株は米国で10%引かれ、残りに日本の税金（NISAは日本の税金なし） */
+const netOf=s=>(isUS(s)?0.9:1)*(s.acct==="NISA"?1:1-0.20315);
 const pctStr=p=>(p>0?"+":p<0?"−":"±")+Math.abs(p).toFixed(2)+"%";
-function totals(){let value=0,cost=0,gain=0,costCur=0,hasCur=false;stocks.forEach(s=>{value+=valueOf(s);cost+=s.shares*(s.price||0);const g=gainOf(s);if(g!==null){hasCur=true;gain+=g;costCur+=s.shares*s.price}});return {value,cost,gain,costCur,hasCur}}
+function totals(){let value=0,cost=0,gain=0,costCur=0,hasCur=false;stocks.forEach(s=>{value+=valueOf(s);cost+=costOf(s);const g=gainOf(s);if(g!==null){hasCur=true;gain+=g;costCur+=costOf(s)}});return {value,cost,gain,costCur,hasCur}}
 const SKEY2="hataraku-haito-sales";let sales=[];try{sales=JSON.parse(localStorage.getItem(SKEY2))||[]}catch(e){}
 function saveSales(){try{localStorage.setItem(SKEY2,JSON.stringify(sales))}catch(e){}}
 const HKEY="hataraku-haito-hist";let hist={};try{hist=JSON.parse(localStorage.getItem(HKEY))||{}}catch(e){}
 function saveHist(T){if(!stocks.length)return;const d=new Date(),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");hist[k]={...hist[k],v:Math.round(T.value),c:Math.round(T.cost)};try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch(e){}}
 const arrowOf=n=>n>0?"↑":n<0?"↓":"→";
 const moveCls=n=>n>0?"pos":n<0?"neg":"";
-function priceMoveHTML(s){if(!(s.price>0))return "";const pr=yen(s.price,s.price%1?1:0);
+function priceMoveHTML(s){if(!(s.price>0))return "";const pr=money(s,s.price);
   if(!(s.cur>0))return `<div class="pricemove"><span class="s">買値</span><span class="num">${pr}</span><span class="s">→ 今の株価は未入力</span></div>`;
   const d=s.cur-s.price,pc=d/s.price*100,c=moveCls(d);
-  return `<div class="pricemove"><span class="s">買値</span><span class="num">${pr}</span><span class="s">→ 現在</span><span class="num">${yen(s.cur,s.cur%1?1:0)}</span><span class="${c}"><span class="arw">${arrowOf(d)}</span><span class="num">${d>0?"+":d<0?"−":"±"}${yen(Math.abs(d),d%1?1:0)}（${pctStr(pc)}）</span></span></div>`}
+  return `<div class="pricemove"><span class="s">買値</span><span class="num">${pr}</span><span class="s">→ 現在</span><span class="num">${money(s,s.cur)}</span><span class="${c}"><span class="arw">${arrowOf(d)}</span><span class="num">${d>0?"+":d<0?"−":"±"}${money(s,Math.abs(d))}（${pctStr(pc)}）</span></span></div>`}
 function setGain(el,pel,T,cls){if(T.hasCur){el.textContent=arrowOf(T.gain)+" "+signYen(T.gain);el.className=cls+" num "+moveCls(T.gain);pel.textContent=pctStr(T.gain/T.costCur*100);pel.className="gain num "+moveCls(T.gain)}else{el.textContent="—";el.className=cls+" num";pel.textContent="今の株価を入れると表示";pel.className="gain"}}
-const SCOL={quantum:"#00a6a6",space:"#2e3a6e",defense:"#6b7a3a",semi:"#5b8fd0",build:"#b8a23a",oil:"#5a5050",telecom:"#7c6fa3",elec:"#e8a33a",steel:"#8a8f98",daily:"#9ad1c4",house:"#a8433c",retail:"#3f9e6e",secur:"#4a6fa5",insure:"#e88fa0",mine:"#c8914f",cable:"#e8792b",factory:"#5ed39a",chem:"#8e6bd6",ship:"#3b8fd6",bank:"#f2c230",truck:"#2fb5c4",trade:"#e2574c",energy:"#ffd38a",pharma:"#f28bb5",auto:"#9fb84a",food:"#b0b8d8"};
+const SCOL={etf:"#c8a050",it:"#4a7fd6",quantum:"#00a6a6",space:"#2e3a6e",defense:"#6b7a3a",semi:"#5b8fd0",build:"#b8a23a",oil:"#5a5050",telecom:"#7c6fa3",elec:"#e8a33a",steel:"#8a8f98",daily:"#9ad1c4",house:"#a8433c",retail:"#3f9e6e",secur:"#4a6fa5",insure:"#e88fa0",mine:"#c8914f",cable:"#e8792b",factory:"#5ed39a",chem:"#8e6bd6",ship:"#3b8fd6",bank:"#f2c230",truck:"#2fb5c4",trade:"#e2574c",energy:"#ffd38a",pharma:"#f28bb5",auto:"#9fb84a",food:"#b0b8d8"};
 function nice(x){if(!(x>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
 function barSvg(items){
   const VW=340,VH=200,L=40,B=22,T=16,Rr=6,pw=VW-L-Rr,ph=VH-T-B;
@@ -627,8 +678,8 @@ const SPECIES={
   sheep:{name:"ヒツジ",fur:"#f3ecdf",dark:"#5b4c44",inner:"#e9b7b1",ear:"side",tail:"puff",face:"plain",extra:"wool"}
 };
 const SPECIES_IDS=Object.keys(SPECIES);
-const SECTOR_ANIMALS={quantum:["owl","fox","cat"],space:["rabbit","cat","owl"],defense:["bear","dog","lion"],semi:["rabbit","owl","hamster"],build:["bear","dog","raccoon"],oil:["bear","otter","penguin"],telecom:["cat","owl","rabbit"],elec:["cat","dog","raccoon"],steel:["bear","lion","raccoon"],daily:["sheep","rabbit","otter"],house:["cat","sheep","fox"],retail:["hamster","rabbit","pig"],secur:["fox","owl","lion"],insure:["owl","sheep","cat"],mine:["bear","fox","raccoon"],cable:["cat","rabbit","owl"],factory:["bear","dog","pig"],chem:["fox","rabbit","owl"],ship:["penguin","otter","dog"],bank:["cat","fox","owl"],truck:["dog","rabbit","deer"],trade:["fox","lion","dog"],energy:["bear","panda","cat"],pharma:["rabbit","sheep","owl"],auto:["bear","lion","dog"],food:["pig","hamster","sheep"]};
-const SECTOR_ROLES={quantum:["主任研究員","研究員","エンジニア","解析係"],space:["管制官","エンジニア","整備係","通信係"],defense:["隊長","整備係","レーダー係","運転係"],semi:["ライン長","装置係","検査係","設計係"],build:["現場監督","大工","とび職","設計係"],oil:["所長","掘削係","精製係","点検係"],telecom:["基地局リーダー","アンテナ係","回線係","サポート係"],elec:["工場長","組立係","検査係","設計係"],steel:["工場長","炉の番人","圧延係","検査係"],daily:["工場長","充填係","品質係","企画係"],house:["店長","営業係","設計係","案内係"],retail:["店長","レジ係","品出し係","接客係"],secur:["部長","トレーダー","アナリスト","事務係"],insure:["支店長","相談係","査定係","事務係"],mine:["現場リーダー","掘削係","運搬係","安全係"],cable:["工事リーダー","配線係","点検係","資材係"],factory:["工場長","組立係","検品係","出荷係"],chem:["研究リーダー","研究員","分析係","資材係"],ship:["船長","航海士","荷役係","整備係"],bank:["支店長","窓口係","融資係","金庫番"],truck:["所長","運転係","整備係","受付係"],trade:["部長","営業係","仕入係","事務係"],energy:["所長","発電係","点検係","送電係"],pharma:["研究リーダー","研究員","試験係","品質係"],auto:["工場長","組立係","塗装係","検査係"],food:["工場長","製造係","品質係","出荷係"]};
+const SECTOR_ANIMALS={etf:["owl","hamster","fox"],it:["cat","raccoon","owl"],quantum:["owl","fox","cat"],space:["rabbit","cat","owl"],defense:["bear","dog","lion"],semi:["rabbit","owl","hamster"],build:["bear","dog","raccoon"],oil:["bear","otter","penguin"],telecom:["cat","owl","rabbit"],elec:["cat","dog","raccoon"],steel:["bear","lion","raccoon"],daily:["sheep","rabbit","otter"],house:["cat","sheep","fox"],retail:["hamster","rabbit","pig"],secur:["fox","owl","lion"],insure:["owl","sheep","cat"],mine:["bear","fox","raccoon"],cable:["cat","rabbit","owl"],factory:["bear","dog","pig"],chem:["fox","rabbit","owl"],ship:["penguin","otter","dog"],bank:["cat","fox","owl"],truck:["dog","rabbit","deer"],trade:["fox","lion","dog"],energy:["bear","panda","cat"],pharma:["rabbit","sheep","owl"],auto:["bear","lion","dog"],food:["pig","hamster","sheep"]};
+const SECTOR_ROLES={etf:["ファンドマネージャー","仕分け係","詰め合わせ係","指数係"],it:["リーダー","プログラマー","サーバー係","デザイナー"],quantum:["主任研究員","研究員","エンジニア","解析係"],space:["管制官","エンジニア","整備係","通信係"],defense:["隊長","整備係","レーダー係","運転係"],semi:["ライン長","装置係","検査係","設計係"],build:["現場監督","大工","とび職","設計係"],oil:["所長","掘削係","精製係","点検係"],telecom:["基地局リーダー","アンテナ係","回線係","サポート係"],elec:["工場長","組立係","検査係","設計係"],steel:["工場長","炉の番人","圧延係","検査係"],daily:["工場長","充填係","品質係","企画係"],house:["店長","営業係","設計係","案内係"],retail:["店長","レジ係","品出し係","接客係"],secur:["部長","トレーダー","アナリスト","事務係"],insure:["支店長","相談係","査定係","事務係"],mine:["現場リーダー","掘削係","運搬係","安全係"],cable:["工事リーダー","配線係","点検係","資材係"],factory:["工場長","組立係","検品係","出荷係"],chem:["研究リーダー","研究員","分析係","資材係"],ship:["船長","航海士","荷役係","整備係"],bank:["支店長","窓口係","融資係","金庫番"],truck:["所長","運転係","整備係","受付係"],trade:["部長","営業係","仕入係","事務係"],energy:["所長","発電係","点検係","送電係"],pharma:["研究リーダー","研究員","試験係","品質係"],auto:["工場長","組立係","塗装係","検査係"],food:["工場長","製造係","品質係","出荷係"]};
 const NAMES=["ハル","モモ","ソラ","コタ","ミミ","タロ","ユズ","リン","ポポ","マル","キナ","テツ","ノア","ムギ","ラテ","ココ","ゴロ","サク","ナツ","フク","ヒナ","ロロ","チャチャ","ポン","ルル","ケン","アン","ジロ","メイ","トト"];
 const UNIFORMS=["#5a9bd8","#e8792b","#3f9e6e","#c95d55","#8e6bd6","#2fa7b8","#d4669b","#7a8b3a","#b98545","#4a6fa5"];
 const HATS=["#f4c95d","#ef927e","#ffffff","#9fd3ff","#c9e7a8"];
@@ -735,10 +786,10 @@ function crew(c,t,k,x0,x1,y,carry,shirt){
     if(carry&&f<.5){R(c,x-4,y-step-24,8,5,"#2a2238");R(c,x-3,y-step-23,6,3,carry)}
   }
 }
-const investOf=s=>s.shares*(s.price||0);
+const investOf=s=>costOf(s);
 /* 社員数ルール：取得金額の合計 ÷ 1人あたり金額（切り上げ）、最大人数で頭打ち。全画面でこの関数だけを使う */
 const CFG_KEY="hataraku-haito-cfg",CFG_DEF={perYen:100000,max:10};
-function cleanCfg(o){o=o||{};const per=Math.round(+o.perYen),mx=Math.round(+o.max);const gl=Math.round(+o.goal);return {perYen:per>=1000&&per<=100000000?per:CFG_DEF.perYen,max:mx>=1&&mx<=30?mx:CFG_DEF.max,goal:gl>=0&&gl<=1e9?gl:0,collection:Array.isArray(o.collection)?o.collection.filter(x=>typeof x==="string"&&/^[a-z]+$/.test(x)).slice(0,16):[]}}
+function cleanCfg(o){o=o||{};const per=Math.round(+o.perYen),mx=Math.round(+o.max);const gl=Math.round(+o.goal);return {perYen:per>=1000&&per<=100000000?per:CFG_DEF.perYen,max:mx>=1&&mx<=30?mx:CFG_DEF.max,goal:gl>=0&&gl<=1e9?gl:0,usd:+o.usd>=50&&+o.usd<=400?Math.round(+o.usd*100)/100:150,collection:Array.isArray(o.collection)?o.collection.filter(x=>typeof x==="string"&&/^[a-z]+$/.test(x)).slice(0,16):[]}}
 let CFG=CFG_DEF;try{CFG=cleanCfg(JSON.parse(localStorage.getItem(CFG_KEY)))}catch(e){CFG=cleanCfg()}
 function crewCount(amount){return amount>0?Math.min(CFG.max,Math.max(1,Math.ceil(amount/CFG.perYen))):0}
 const workersOf=s=>s.price>0?crewCount(investOf(s)):1;
@@ -814,6 +865,44 @@ const SCENES={
     R(c,60,68,40,3,"#77778a");R(c,60,68,40,1,"#9aa0aa");
     if(n){person(c,46,84,{shirt:"#f4f4f4",hat:"none",goggle:true});R(c,50,73,5,6,"#2c3a52");R(c,51,74,3,4,Math.sin(t*3)>0?"#5bc8d6":"#7fb6d6")}
     crew(c,t,n-1,8,150,95,"#9fd3ff","#f4f4f4");
+  },
+  etf(c,t,n){
+    R(c,0,0,W,H,"#f1ede0");for(let x=0;x<W;x+=20)R(c,x,0,1,70,"#e6e0cf");R(c,0,0,W,3,"#ddd5bf");for(let x=10;x<W;x+=40)R(c,x,0,20,2,"#ffffff");
+    R(c,0,70,W,26,"#c9bfa8");R(c,0,70,W,1,"#ddd3bb");for(let x=0;x<W;x+=20)R(c,x,70,1,26,"#b9ae96");
+    const P=["#e2574c","#5a9bd8","#5ed39a","#f2c230","#8e6bd6","#ef927e","#2fb5c4","#c8914f","#9fb84a"];
+    R(c,6,6,66,36,"#4a4038");R(c,8,8,62,32,"#2a3142");
+    for(let r=0;r<3;r++)for(let k=0;k<6;k++){const px=11+k*10,py=11+r*10,col=P[(r*6+k)%P.length],on=Math.sin(t*2+r*1.7+k*1.1)>-.2;
+      R(c,px,py,7,7,on?col:"#3a4256");if(on){R(c,px+2,py+1,3,1,"rgba(255,255,255,.6)");R(c,px+1,py+3,5,3,"rgba(255,255,255,.28)");R(c,px+3,py+3,1,3,col)}}
+    R(c,82,6,72,36,"#4a4038");R(c,84,8,68,32,"#ffffff");for(let y=14;y<40;y+=8)R(c,86,y,64,1,"#eef0f2");
+    {let py=34;for(let x=0;x<62;x++){const y=Math.round(34-x*.32-Math.sin(x*.45)*2.2-Math.sin(x*.13)*1.5);R(c,87+x,y,1,2,"#3f9e6e");R(c,87+x,y+2,1,38-y,"rgba(94,211,154,.16)");py=y}
+      const fx=Math.floor((t*10)%62),fy=Math.round(34-fx*.32-Math.sin(fx*.45)*2.2-Math.sin(fx*.13)*1.5);R(c,86+fx,fy-1,3,3,"#f2c230")}
+    R(c,0,58,118,4,"#5a5f6a");R(c,0,58,118,1,"#7a808c");for(let x=2;x<118;x+=6)R(c,x+((t*12|0)%6),60,2,1,"#3e424c");
+    for(let x=6;x<118;x+=22){R(c,x,62,2,10,"#6b6f7a");R(c,x-1,71,4,1,"#4a4a55")}
+    for(let k=0;k<7;k++){const x=((t*14+k*18)%126)-8;if(x>114)continue;const col=P[k%P.length];R(c,x,53,7,5,col);R(c,x,53,7,1,"rgba(255,255,255,.45)");R(c,x+3,53,1,5,"rgba(0,0,0,.18)")}
+    R(c,118,44,38,28,"#a87538");R(c,119,45,36,26,"#c8914f");for(let y=51;y<71;y+=6)R(c,119,y,36,1,"#a87538");R(c,124,45,1,26,"#a87538");R(c,149,45,1,26,"#a87538");
+    for(let k=0;k<8;k++){const col=P[(k*4)%P.length];R(c,120+k*4+(k%2),40+(k%3),5,5,col);R(c,120+k*4+(k%2),40+(k%3),5,1,"rgba(255,255,255,.45)")}
+    R(c,130,58,14,7,"#3f9e6e");R(c,131,59,12,5,"#5ed39a");R(c,133,61,8,1,"#ffffff");
+    {const f=(t*14)%18/18;if(f<.6){const y=Math.round(53-Math.sin(f/.6*PI)*8),x=Math.round(112+f/.6*14);R(c,x,y,6,5,P[(Math.floor(t*14/18)+3)%P.length])}}
+    if(n){person(c,104,84,{shirt:"#3f9e6e",hat:"none"});R(c,108,69,6,8,"#f4f1e6");R(c,109,70,4,1,"#9aa7b5");R(c,109,72,4,1,"#9aa7b5");R(c,109,74,3,1,"#9aa7b5")}
+    crew(c,t,n-1,8,150,95,"#f2c230");
+  },
+  it(c,t,n){
+    R(c,0,0,W,H,"#e8edf4");for(let x=0;x<W;x+=16)R(c,x,0,1,66,"#dde3ec");R(c,0,0,W,3,"#cfd7e2");for(let x=8;x<W;x+=32)R(c,x,0,16,2,"#ffffff");
+    R(c,0,66,W,30,"#8f98a8");R(c,0,66,W,1,"#b0b8c6");for(let x=0;x<W;x+=12)for(let y=66;y<H;y+=12)R(c,x+((y/12)%2?6:0),y,6,6,"#8790a0");
+    [4,20].forEach((rx,ri)=>{R(c,rx,14,15,52,"#2b2f45");R(c,rx,14,15,1,"#4a5068");for(let y=17;y<64;y+=5){R(c,rx+2,y,11,3,"#3a3f58");for(let k=0;k<3;k++)R(c,rx+3+k*3,y+1,1,1,Math.sin(t*(5+k)+y*.7+ri*2)>.2?(k===2?"#f2c230":"#5ed39a"):"#264")}});
+    R(c,42,6,70,36,"#3a3f58");R(c,44,8,66,32,"#1d2433");
+    const CC=["#5ed39a","#9fd3ff","#f2c230","#e88fa0","#c9b6ff"];
+    for(let r=0;r<9;r++){const y=Math.round(10+((r*4-t*5)%36+36)%36);if(y>36)continue;let x=46+(r%3)*4;for(let s=0;s<3;s++){const L=3+((r*7+s*5)%9);if(x+L>106)break;R(c,x,y,L,1,CC[(r+s)%CC.length]);x+=L+2}}
+    if(Math.sin(t*6)>0)R(c,96,36,3,1,"#ffffff");
+    R(c,124,12,26,8,"#ffffff");R(c,128,8,12,6,"#ffffff");R(c,138,6,8,8,"#ffffff");R(c,124,19,26,1,"#c9d6ea");
+    for(let k=0;k<4;k++){const f=(t*.6+k/4)%1;R(c,137,Math.round(58-f*36),1,2,f<.5?"#5ed39a":"#9fd3ff")}R(c,136,22,3,3,"#9fd3ff");
+    [[132,40],[150,46]].forEach(([x,y])=>{R(c,x-3,y+8,7,6,"#c8914f");R(c,x-1,y,2,8,"#3f9e6e");R(c,x-4,y+1,3,4,"#5aa86f");R(c,x+2,y-1,3,5,"#5aa86f")});
+    const seats=[[56,0],[92,1],[124,2]];
+    seats.forEach(([x,who])=>{if(who<n)person(c,x-4,66,{idx:who,hat:"none",noLegs:true})});
+    seats.forEach(([x,who],i)=>{const on=who<n;R(c,x-14,62,28,2,"#c8914f");R(c,x-14,64,28,8,"#a87538");R(c,x-13,72,2,6,"#7b4b2a");R(c,x+11,72,2,6,"#7b4b2a");
+      R(c,x+4,54,11,8,"#4a4a55");R(c,x+5,55,9,6,on?"#1d2433":"#2c3a52");if(on)for(let k=0;k<3;k++)R(c,x+6,56+k*2,2+((Math.floor(t*4)+k+i)%5),1,CC[(k+i)%CC.length]);R(c,x+2,62,15,1,"#9aa0aa");
+      R(c,x-12,59,3,3,"#ffffff");R(c,x-12,58,3,1,"#c8914f")});
+    crew(c,t,Math.max(0,n-3),8,150,95,null);
   },
   insure(c,t,n){
     R(c,0,0,W,H,"#f3ead8");for(let x=0;x<W;x+=20)R(c,x,0,1,58,"#ece0c8");R(c,0,0,W,3,"#e2d4b8");for(let x=10;x<W;x+=40)R(c,x,0,20,2,"#ffffff");
@@ -1202,12 +1291,12 @@ function drawHome(c,t,k,mood){
 }
 /* 街：保有企業ごとに建物、道を動物の社員が歩く（社員数ルールは現行どおり） */
 const WALLS=["#f4e3c3","#e8d4dc","#d6e6f2","#e3eecf","#f2d7c4","#ddd8ef","#f6e9b8","#d2ebe6"];
-const ROOFS={quantum:"#5bc8d6",space:"#5a6fb0",defense:"#6b7a3a",semi:"#9fb4ff",build:"#e8b83a",oil:"#e2574c",telecom:"#7c6fa3",elec:"#f2c230",steel:"#6b6f7a",daily:"#f2b8c6",house:"#a8433c",retail:"#3f9e6e",secur:"#2e4a7a",insure:"#c95d55",mine:"#8a6a50",cable:"#5a9bd8",factory:"#C95D55",chem:"#7aa8c8",ship:"#397653",bank:"#6b6f8e",truck:"#ef927e",trade:"#5a7fa8",energy:"#9CCB78",pharma:"#6fbf9a",auto:"#d07a52",food:"#ef927e"};
+const ROOFS={etf:"#d4a24c",it:"#4a7fd6",quantum:"#5bc8d6",space:"#5a6fb0",defense:"#6b7a3a",semi:"#9fb4ff",build:"#e8b83a",oil:"#e2574c",telecom:"#7c6fa3",elec:"#f2c230",steel:"#6b6f7a",daily:"#f2b8c6",house:"#a8433c",retail:"#3f9e6e",secur:"#2e4a7a",insure:"#c95d55",mine:"#8a6a50",cable:"#5a9bd8",factory:"#C95D55",chem:"#7aa8c8",ship:"#397653",bank:"#6b6f8e",truck:"#ef927e",trade:"#5a7fa8",energy:"#9CCB78",pharma:"#6fbf9a",auto:"#d07a52",food:"#ef927e"};
 const bornAt={};
 function winGrid(c,x,y,w,h){for(let yy=y;yy<=y+h-3;yy+=4)for(let xx=x+2;xx<=x+w-4;xx+=4)R(c,xx,yy,2,2,"#7fb6d6")}
 function drawBuilding(c,t,sec,x,w,i,g){
   const ol="#4a4038",base=66;x=Math.round(x);w=Math.max(7,Math.round(w));const wall=WALLS[i%WALLS.length],roof=ROOFS[sec]||"#8a8a8a";
-  const H0={quantum:22,space:14,defense:12,semi:20,build:20,secur:30,telecom:26,insure:24,elec:20,daily:18,steel:16,retail:14,trade:32,cable:28,chem:22,pharma:24,bank:20,energy:22,factory:18,auto:18,food:16,ship:14,truck:16,mine:18}[sec]||18,h=Math.max(1,Math.round(H0*g)),top=base-h;
+  const H0={etf:20,it:26,quantum:22,space:14,defense:12,semi:20,build:20,secur:30,telecom:26,insure:24,elec:20,daily:18,steel:16,retail:14,trade:32,cable:28,chem:22,pharma:24,bank:20,energy:22,factory:18,auto:18,food:16,ship:14,truck:16,mine:18}[sec]||18,h=Math.max(1,Math.round(H0*g)),top=base-h;
   if(sec==="mine"){for(let r=0;r<h;r++){const ww=Math.max(1,Math.round(w*(r+1)/h));R(c,x+Math.round((w-ww)/2),top+r,ww,1,r<2?"#6b5a4e":"#a08870")}
     if(g>=1){const cx=x+Math.round(w/2);R(c,cx-3,top-6,7,1,ol);R(c,cx-3,top-6,1,7,ol);R(c,cx+3,top-6,1,7,ol);R(c,cx,top-9,1,3,ol);R(c,cx-1,base-4,3,4,"#3a2a22")}return top}
   if(sec==="energy"){for(let r=0;r<h;r++){const q=Math.abs(r-h*.35)/h,ww=Math.max(2,Math.round(w*(.62+.5*q)));R(c,x+Math.round((w-ww)/2),top+r,ww,1,r===0?ol:"#ebe6da")}
@@ -1220,7 +1309,7 @@ function drawBuilding(c,t,sec,x,w,i,g){
     const th=Math.max(1,Math.round(28*g)),sx=x+w-4;R(c,sx,base-th,3,th,"#7a8890");R(c,x+tw,base-6,sx-x-tw,1,"#9aa7a8");
     if(g>=1){const fl=Math.round(Math.abs(Math.sin(t*9))*2);R(c,sx-1,base-th-3-fl,5,3+fl,"#ff7a2c");R(c,sx,base-th-2-fl,3,2,"#ffe27a")}return base-th-3}
   R(c,x,top,w,h,ol);R(c,x+1,top+1,w-2,h-1,wall);
-  if(sec==="quantum"||sec==="secur"||sec==="insure"||sec==="telecom"||sec==="elec"||sec==="semi"||sec==="trade"||sec==="cable"||sec==="bank"||sec==="chem"||sec==="pharma")winGrid(c,x,top+4,w,h-8);else winGrid(c,x,top+4,w,Math.max(0,h-10));
+  if(sec==="it"||sec==="quantum"||sec==="secur"||sec==="insure"||sec==="telecom"||sec==="elec"||sec==="semi"||sec==="trade"||sec==="cable"||sec==="bank"||sec==="chem"||sec==="pharma")winGrid(c,x,top+4,w,h-8);else winGrid(c,x,top+4,w,Math.max(0,h-10));
   R(c,x+Math.round(w/2)-1,base-4,3,4,"#6b4a2f");
   R(c,x+1,top+1,w-2,2,roof);
   if(g<1)return top;
@@ -1239,6 +1328,8 @@ function drawBuilding(c,t,sec,x,w,i,g){
   else if(sec==="build"){R(c,x+w-3,top-14,2,14,"#e8b83a");R(c,x+w-14,top-14,13,1,"#e8b83a");const tx=x+w-12+Math.round((Math.sin(t*.8)*.5+.5)*6);R(c,tx,top-13,1,5,"#333");R(c,tx-2,top-8,5,1,"#c8914f");for(let k=x+1;k<x+w-1;k+=4)R(c,k,top,1,h,"rgba(138,143,152,.7)")}
   else if(sec==="space"){const rx=x+w-6;R(c,rx,top-12,4,12,"#f4f4f4");R(c,rx+1,top-14,2,2,"#e2574c");R(c,rx-1,top-3,1,3,"#e2574c");R(c,rx+4,top-3,1,3,"#e2574c");R(c,rx+1,top-9,2,2,"#7fb6d6")}
   else if(sec==="defense"){R(c,x+2,top+3,4,2,"#6b7a3a");R(c,x+w-8,top+6,5,2,"#6b7a3a");const cx=x+Math.round(w/2),dw=Math.max(1,Math.round(Math.abs(Math.cos(t*2))*5));R(c,cx,top-4,1,4,ol);R(c,cx-dw,top-6,dw*2+1,2,"#c9cfd6")}
+  else if(sec==="etf"){const P=["#e2574c","#5a9bd8","#5ed39a","#f2c230","#8e6bd6"];for(let k=0;k<Math.min(5,Math.floor((w-2)/4));k++){const b=Math.sin(t*3+k)>.6?1:0;R(c,x+2+k*4,top-4-b,3,3,P[k]);R(c,x+2+k*4,top-4-b,3,1,"rgba(255,255,255,.45)")}}
+  else if(sec==="it"){const cx=x+Math.round(w/2);R(c,cx-4,top-5,9,3,"#ffffff");R(c,cx-2,top-7,5,2,"#ffffff");R(c,cx-4,top-2,9,1,"#c9d6ea");const f=(t*.9)%1;R(c,cx,top-2+Math.round((1-f)*6),1,1,"#5ed39a");R(c,x+2,top+h-6,2,1,Math.sin(t*6)>0?"#5ed39a":"#2fb5c4")}
   else if(sec==="quantum"){const cx=x+Math.round(w/2);R(c,cx-4,top+4,9,9,wall);ring(c,cx,top+8,3,"#2fb5c4");R(c,cx,top+8,1,1,Math.sin(t*4)>0?"#7ff0ff":"#2fb5c4")}
   else if(sec==="steel"){[x+3,x+w-6].forEach((sx,k)=>{R(c,sx,top-8,3,8,ol);if(Math.sin(t*3+k)>-.3)R(c,sx,top-10,3,2,"#ff9a3c")})}
   else if(sec==="semi"){const cx=x+Math.round(w/2)-3;R(c,cx,top+4,7,6,"#2e2b2f");for(let k=0;k<3;k++){R(c,cx+1+k*2,top+3,1,1,"#c9c9d1");R(c,cx+1+k*2,top+10,1,1,"#c9c9d1")}R(c,cx+2,top+6,3,2,Math.sin(t*4)>0?"#5ed39a":"#2fb5c4")}
@@ -1269,6 +1360,7 @@ function drawTown(c,t,k){
   const slot=Math.min(28,(W-8)/Math.max(n,1)),x0=(W-slot*n)/2;
   items.forEach((it,i)=>{const b=bornAt[it.id],g=b&&!reduce?Math.min(1,(now-b)/1200):1;
     const top=drawBuilding(c,t,it.sec,x0+i*slot+1,slot-2,i,g);
+    if(g>=1&&it.items.some(isUS)){const fx=Math.round(x0+i*slot+2),fy=top-9,wv=Math.sin(t*3+i)>0?1:0;R(c,fx,fy,1,9,"#4a4038");for(let r=0;r<5;r++)R(c,fx+1,fy+r,6+(r%2?wv:0),1,r%2?"#ffffff":"#d6403a");R(c,fx+1,fy,3,3,"#2c4f8a");R(c,fx+2,fy+1,1,1,"#ffffff")}
     const pay=it.items.some(s=>s.dps>0&&monthsOf(s).includes(month));
     if(pay&&g>=1){const by=top-8-Math.abs(Math.sin(t*2.5+i))*3;coinChar(c,x0+i*slot+slot/2,by,0)}});
   for(let i=0;i<5;i++){const x=10+i*34;R(c,x+2,80,2,5,"#6b4a2f");circle(c,x+3,78,4,"#659B58");R(c,x+1,75,2,1,"#8fc27a")}
@@ -1296,7 +1388,7 @@ function nextIn(s){const n=new Date().getMonth()+1;return s.dps>0?Math.min(...mo
 function sortedGroups(){const g=new Map(),AO={"特定":0,"NISA":1,"一般":2,"":3};
   stocks.forEach((s,i)=>{const k=s.code?norm(s.code):norm(s.name);if(!g.has(k))g.set(k,{i,items:[]});g.get(k).items.push(s)});
   const arr=[...g.values()].map(G=>{G.items.sort((a,b)=>AO[acctOf(a)]-AO[acctOf(b)]);G.name=G.items[0].name;G.value=0;G.cost=0;G.gain=0;G.annual=0;G.next=99;
-    G.items.forEach(s=>{G.value+=valueOf(s);G.cost+=s.shares*(s.price||0);G.gain+=gainOf(s)||0;G.annual+=annual(s);G.next=Math.min(G.next,nextIn(s))});return G});
+    G.items.forEach(s=>{G.value+=valueOf(s);G.cost+=costOf(s);G.gain+=gainOf(s)||0;G.annual+=annual(s);G.next=Math.min(G.next,nextIn(s))});return G});
   const F={name:(a,b)=>a.name.localeCompare(b.name,"ja"),value:(a,b)=>b.value-a.value,gain:(a,b)=>b.gain-a.gain,rate:(a,b)=>(b.cost?b.gain/b.cost:0)-(a.cost?a.gain/a.cost:0),yield:(a,b)=>(b.value?b.annual/b.value:0)-(a.value?a.annual/a.value:0),div:(a,b)=>b.annual-a.annual,next:(a,b)=>a.next-b.next}[sortKey];
   arr.sort((a,b)=>(F?F(a,b):0)||a.i-b.i);return arr}
 function updSellBar(){const on=picked.size>0&&curScreen==="home";$("sellBar").hidden=!on;document.body.classList.toggle("hasbar",on);$("sellCount").textContent=picked.size+"件を選択中";$("selAll").textContent=picked.size&&picked.size===stocks.length?"選択を解除":"すべて選ぶ"}
@@ -1324,7 +1416,7 @@ function render(){
   $("sampleBar").hidden=!stocks.some(s=>s.sample);
   $("estBtn").hidden=!(sampleFn&&stocks.some(s=>!(s.dps>0)&&!s.noDiv));resetAllBtn();
   const list=$("list");list.innerHTML="";
-  if(!stocks.length){list.innerHTML=`<div class="guide"><b>はじめての方へ</b><ol><li>「＋ 銘柄を追加」か「証券会社のデータから取り込む」で、持っている株を登録します。</li><li>取得金額${esc(manYen(CFG.perYen))}ごとに1人ずつ、動物の社員が働き始めます（最大${CFG.max}人）。</li><li>ときどき「今の株価」を更新すると、評価額と含み損益が正しくなります。</li></ol><p class="note" style="margin-top:8px">データはこの端末のブラウザの中だけに保存されます。株価は自動では取得しません。</p></div>`}
+  if(!stocks.length){list.innerHTML=`<div class="guide"><b>はじめての方へ</b><ol><li>「＋ 銘柄を追加」か「証券会社のデータから取り込む」で、持っている株を登録します（日本株・米国株・ETFに対応）。</li><li>取得金額${esc(manYen(CFG.perYen))}ごとに1人ずつ、動物の社員が働き始めます（最大${CFG.max}人）。</li><li>ときどき「今の株価」を更新すると、評価額と含み損益が正しくなります。</li></ol><p class="note" style="margin-top:8px">データはこの端末のブラウザの中だけに保存されます。株価は自動では取得しません。</p></div>`}
   const mkRow=(s,parent)=>{
     const g=gainOf(s);
     const it=document.createElement("div");it.className="item";
@@ -1332,7 +1424,7 @@ function render(){
     it.querySelector("input").onchange=e=>{if(e.target.checked)picked.add(s.id);else picked.delete(s.id);updSellBar()};
     const b=document.createElement("button");b.className="row";b.type="button";
     b.innerHTML=`<canvas width="480" height="288" data-id="${s.id}" data-sector="${s.sector}" data-n="${workersOf(s)}" data-mood="${moodOf(s)}"></canvas>
-      <div class="name">${esc(s.name)}${s.acct?`<span class="acct">${s.acct}</span>`:""}<div class="sub">${SECTORS[s.sector].label}${s.code?" ・ "+esc(s.code):""}<br>${s.dps>0?`配当 年${yen(annual(s))}（${monthsOf(s).join("・")}月）`:s.noDiv?"配当なし":'<span class="warn">配当が未入力（編集から入れてください）</span>'}</div><span class="pill">勤務中</span></div>
+      <div class="name">${esc(s.name)}${isUS(s)?'<span class="acct us">米国</span>':""}${s.acct?`<span class="acct">${s.acct}</span>`:""}<div class="sub">${SECTORS[s.sector].label}${s.code?" ・ "+esc(s.code):""}<br>${s.dps>0?`配当 年${yen(Math.round(annual(s)))}（${monthsOf(s).join("・")}月）`:s.noDiv?"配当なし":'<span class="warn">配当が未入力（編集から入れてください）</span>'}</div><span class="pill">勤務中</span></div>
       <div class="amt">${priceMoveHTML(s)}<div><div class="lbl">評価額</div><div class="num">${yen(Math.round(valueOf(s)))}</div></div><div><div class="lbl">含み損益</div>${g!==null?`<div class="num ${moveCls(g)}">${arrowOf(g)} ${signYen(g)}</div>`:`<div class="s">今の株価が未入力</div>`}</div>${s.dps>0&&s.cur>0?`<div class="yl">利回り ${(s.dps/s.cur*100).toFixed(2)}%</div>`:s.dps>0&&s.price>0?`<div class="yl">取得利回り ${(s.dps/s.price*100).toFixed(2)}%</div>`:""}</div>`;
     b.onclick=()=>openDetail(s.id);it.appendChild(b);parent.appendChild(it);
   };
@@ -1353,11 +1445,11 @@ function drawRoster(s){const n=workersOf(s);ensureCrew(s,Math.max(CFG.max,n));se
     const cx=cv.getContext("2d");cx.setTransform(3,0,0,3,0,0);const ct=curT;curT=0;person(cx,12,26,{idx:i});curT=ct;
     d.appendChild(cv);const b=document.createElement("b");b.textContent=e.n;d.appendChild(b);d.appendChild(document.createTextNode(`${SPECIES[e.a].name}・${e.r}`));R0.appendChild(d)});
   ROSTER=[];UNIFORM=null}
-const SIGN_ICONS={"insure":[".#######.",".#+++++#.",".#+++++#.",".#+++++#.",".#+++++#.","..#+++#..","..#+++#..","...#+#...","....#...."],"secur":["......###",".......##","......#.#","..#..#...",".#.##....","#........",".........","#.#.#.#.#","#########"],"telecom":["#.......#",".#..#..#.","#..###..#","...#.#...","...#.#...","..#...#..","..#####..",".#.....#.",".#.....#."],"steel":[".........",".........","..#####..",".#+++++#.","#########","#+++++++#","#########",".........","........."],"semi":[".#.#.#.#.","#########",".#+++++#.","##+###+##",".#+###+#.","##+###+##",".#+++++#.","#########",".#.#.#.#."],"elec":[".....##..","....##...","...##....","..######.",".....##..","....##...","...##....","..##.....",".#......."],"house":["....#....","...###...","..#####..",".#######.","#########",".#.....#.",".#.##..#.",".#.##..#.",".#######."],"build":["#########",".#.....#.",".#.....#.",".#.....#.",".#....###",".#.......",".#.......",".#.......","####....."],"retail":["##.......",".#.......",".#######.",".#+++++#.",".#+++++#.","..#####..",".........","..#...#..","........."],"daily":["...###...","....#....","...###...","..#####..","..#+++#..","..#+++#..","..#####..","..#####..","...###..."],"oil":["....#....","....#....","...###...","..#####..",".#######.",".#######.",".####+##.","..#####..","...###..."],"mine":["..#####..",".#.....#.","#...#...#","....#....","....#....","....#....","....#....","....#....","....#...."],"energy":["..#...#..","..#...#..",".#######.",".#######.",".#######.","..#####..","...###...","....#....","....#...."],"cable":["..#####..",".#.....#.","#..###..#","#..#.#..#","#..###..#",".#.....#.","..#####..",".......##","........#"],"factory":["....#....",".#.###.#.","..#####..",".##...##.","###...###",".##...##.","..#####..",".#.###.#.","....#...."],"auto":[".........",".........","..#####..",".#+#+#+#.","#########","#########",".##...##.",".........","........."],"chem":["...###...","....#....","....#....","...#.#...","..#...#..",".#+++++#.","#+++++++#","#########","........."],"pharma":[".........","...###...","...###...","#########","#########","#########","...###...","...###...","........."],"food":[".........","....#....","...###...","..#####..",".#######.","#########","##+++++##","##+++++##","........."],"ship":["...###...","...#.#...","...###...","....#....",".#######.","....#....","#...#...#",".#..#..#.","..#####.."],"truck":[".........","######...","######.#.","######..#","#########","#########",".#....#..",".........","........."],"trade":["..#####..",".#.#.#.#.","#..#.#..#","#########","#..#.#..#","#########","#..#.#..#",".#.#.#.#.","..#####.."],"bank":["#.......#",".#.....#.","..#...#..",".#######.","....#....",".#######.","....#....","....#....","....#...."],"space":["....#....","...###...","...#+#...","...###...","...###...","..#####..",".##.#.##.","#...#...#","...+.+..."],"defense":["....#....","....#....","...###...","#########",".#######.","..#####..","..##.##..",".##...##.","#.......#"],"quantum":["...#.#...","..#...#..","#########","#.#...#.#","#...+...#","#.#...#.#","#########","..#...#..","...#.#..."]};
+const SIGN_ICONS={"etf":["..#####..",".#.....#.","#########","#+#+#+#+#","#########",".#+#+#+#.",".#######.","..#####..","........."],"it":["#########","#.......#","#..+.+..#","#.+...+.#","#..+.+..#","#.......#","#########","...###...",".#######."],"insure":[".#######.",".#+++++#.",".#+++++#.",".#+++++#.",".#+++++#.","..#+++#..","..#+++#..","...#+#...","....#...."],"secur":["......###",".......##","......#.#","..#..#...",".#.##....","#........",".........","#.#.#.#.#","#########"],"telecom":["#.......#",".#..#..#.","#..###..#","...#.#...","...#.#...","..#...#..","..#####..",".#.....#.",".#.....#."],"steel":[".........",".........","..#####..",".#+++++#.","#########","#+++++++#","#########",".........","........."],"semi":[".#.#.#.#.","#########",".#+++++#.","##+###+##",".#+###+#.","##+###+##",".#+++++#.","#########",".#.#.#.#."],"elec":[".....##..","....##...","...##....","..######.",".....##..","....##...","...##....","..##.....",".#......."],"house":["....#....","...###...","..#####..",".#######.","#########",".#.....#.",".#.##..#.",".#.##..#.",".#######."],"build":["#########",".#.....#.",".#.....#.",".#.....#.",".#....###",".#.......",".#.......",".#.......","####....."],"retail":["##.......",".#.......",".#######.",".#+++++#.",".#+++++#.","..#####..",".........","..#...#..","........."],"daily":["...###...","....#....","...###...","..#####..","..#+++#..","..#+++#..","..#####..","..#####..","...###..."],"oil":["....#....","....#....","...###...","..#####..",".#######.",".#######.",".####+##.","..#####..","...###..."],"mine":["..#####..",".#.....#.","#...#...#","....#....","....#....","....#....","....#....","....#....","....#...."],"energy":["..#...#..","..#...#..",".#######.",".#######.",".#######.","..#####..","...###...","....#....","....#...."],"cable":["..#####..",".#.....#.","#..###..#","#..#.#..#","#..###..#",".#.....#.","..#####..",".......##","........#"],"factory":["....#....",".#.###.#.","..#####..",".##...##.","###...###",".##...##.","..#####..",".#.###.#.","....#...."],"auto":[".........",".........","..#####..",".#+#+#+#.","#########","#########",".##...##.",".........","........."],"chem":["...###...","....#....","....#....","...#.#...","..#...#..",".#+++++#.","#+++++++#","#########","........."],"pharma":[".........","...###...","...###...","#########","#########","#########","...###...","...###...","........."],"food":[".........","....#....","...###...","..#####..",".#######.","#########","##+++++##","##+++++##","........."],"ship":["...###...","...#.#...","...###...","....#....",".#######.","....#....","#...#...#",".#..#..#.","..#####.."],"truck":[".........","######...","######.#.","######..#","#########","#########",".#....#..",".........","........."],"trade":["..#####..",".#.#.#.#.","#..#.#..#","#########","#..#.#..#","#########","#..#.#..#",".#.#.#.#.","..#####.."],"bank":["#.......#",".#.....#.","..#...#..",".#######.","....#....",".#######.","....#....","....#....","....#...."],"space":["....#....","...###...","...#+#...","...###...","...###...","..#####..",".##.#.##.","#...#...#","...+.+..."],"defense":["....#....","....#....","...###...","#########",".#######.","..#####..","..##.##..",".##...##.","#.......#"],"quantum":["...#.#...","..#...#..","#########","#.#...#.#","#...+...#","#.#...#.#","#########","..#...#..","...#.#..."]};
 function drawSign(sec){const cv=$("dSignIcon"),c=cv.getContext("2d");c.clearRect(0,0,9,9);(SIGN_ICONS[sec]||SIGN_ICONS.factory).forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==="#"){c.fillStyle="#ffffff";c.fillRect(x,y,1,1)}else if(ch==="+"){c.fillStyle="#ffd38a";c.fillRect(x,y,1,1)}}));$("dSignText").textContent=(SECTORS[sec]||SECTORS.factory).label}
 function openDetail(id,keep){
   const s=stocks.find(x=>x.id===id);if(!s)return;current=s;
-  $("dSector").textContent=SECTORS[s.sector].label+(s.code?" ・ "+s.code:"")+(s.acct?" ・ "+s.acct+"口座":"")+(s.sample?" ・ サンプル":"");
+  $("dSector").textContent=SECTORS[s.sector].label+(s.code?" ・ "+s.code:"")+(isUS(s)?` ・ 米国・ドル建て（1ドル=${usdRate()}円で計算）`:"")+(s.acct?" ・ "+s.acct+"口座":"")+(s.sample?" ・ サンプル":"");
   $("dName").textContent=s.name;$("dJob").textContent=SECTORS[s.sector].job;drawSign(s.sector);
   {const u=s.sample?"":kabuUrl(s.code);$("dKabuWrap").hidden=!u;if(u)$("dKabu").href=u}
   $("dCanvas").dataset.sector=s.sector;$("dCanvas").dataset.n=workersOf(s);
@@ -1367,17 +1459,17 @@ function openDetail(id,keep){
   if(s.dps>0)msg+=nm===0?" 今月は配当が入る予定の月です。":` 次の配当予定まであと${nm}か月です。`;else msg+=" 配当はまだ未設定です。";
   $("dSay").textContent=msg;
   $("dInvest").textContent=s.price?yen(Math.round(investOf(s))):"—";$("dCrew").textContent=workersOf(s)+"人";
-  $("dAnnual").textContent=yen(annual(s));$("dShares").textContent=s.shares.toLocaleString("ja-JP")+"株";
-  $("dDps").textContent=yen(s.dps,s.dps%1?2:0)+(s.est?"（推定）":"");$("dPrice").textContent=s.price?yen(s.price,s.price%1?1:0):"—";
+  $("dAnnual").textContent=yen(Math.round(annual(s)))+(isUS(s)?`（${usd(s.shares*s.dps)}）`:"");$("dShares").textContent=s.shares.toLocaleString("ja-JP")+(isUS(s)?"株（口）":"株");
+  $("dDps").textContent=(isUS(s)?usd(s.dps):yen(s.dps,s.dps%1?2:0))+(s.est?"（推定）":"");$("dPrice").textContent=s.price?money(s,s.price):"—";
   $("dYield").textContent=s.cur>0?(s.dps/s.cur*100).toFixed(2)+"%":"—（今の株価が未入力）";
   $("dYieldBuy").textContent=s.price>0?(s.dps/s.price*100).toFixed(2)+"%":"—";
   srcLine($("dCurSrc"),s.curAt,s.curSrc,s.cur>0);srcLine($("dDpsSrc"),s.dpsAt,s.est?"Claudeの推定":s.dpsSrc,s.dps>0);
   drawRoster(s);
   if(!keep)closeEditors();
   const g=gainOf(s),dg=$("dGain"),dp=$("dGainPer");
-  $("dCur").textContent=s.cur>0?yen(s.cur,s.cur%1?1:0):"未入力";
+  $("dCur").textContent=s.cur>0?money(s,s.cur):"未入力";
   if(g!==null){const per=s.cur-s.price,pct=per/s.price*100;dg.textContent=arrowOf(g)+" "+signYen(g);dg.className="mid num "+moveCls(g);
-    dp.textContent=`1株 ${per>0?"+":per<0?"−":"±"}${yen(Math.abs(per),per%1?1:0)}（${pct>0?"+":""}${pct.toFixed(1)}%）`;dp.className="gain num "+moveCls(g)}
+    dp.textContent=`1株 ${per>0?"+":per<0?"−":"±"}${money(s,Math.abs(per))}（${pct>0?"+":""}${pct.toFixed(1)}%）`;dp.className="gain num "+moveCls(g)}
   else{dg.textContent="—";dg.className="mid num";dp.textContent="今の株価を入れると表示";dp.className="gain"}
   $("dMove").innerHTML=priceMoveHTML(s)||'<span class="s">買った株価が未入力です</span>';
   const ms=monthsOf(s);$("dMonths").textContent=ms.map(m=>`${m}月 ${yen(Math.round(annual(s)/ms.length))}`).join(" ・ ");
@@ -1391,11 +1483,17 @@ function askDel(){
 let editId=null;
 $("backBtn").onclick=()=>{current=null;show("home")};
 $("addBack").onclick=()=>{if(editId)openDetail(editId);else show("home")};
-const kabuUrl=c=>{const t=String(c||"").trim().normalize("NFKC").toUpperCase();return /^[0-9][0-9A-Z]{3,4}$/.test(t)?"https://kabutan.jp/stock/?code="+encodeURIComponent(t):""};
+const kabuUrl=c=>{const t=String(c||"").trim().normalize("NFKC").toUpperCase();return JP_CODE.test(t)?"https://kabutan.jp/stock/?code="+encodeURIComponent(t):US_CODE.test(t)?"https://us.kabutan.jp/stocks/"+encodeURIComponent(t):""};
+function ccySync(){const u=$("fCcy").value==="USD";document.querySelectorAll("#form .ccyU").forEach(e=>e.textContent=u?"ドル":"円");
+  $("fShLbl").textContent=u?"株数・口数（小数OK）":"株数・口数";const sh=$("fShares");sh.step=u?"0.0001":"1";sh.min=u?"0.0001":"1";sh.placeholder=u?"10":"100";
+  $("fPrice").step=$("fCur").step=u?"0.01":"0.1";$("fPrice").placeholder=u?"60.25":"1431";$("fDps").placeholder=u?"2.04":"44";
+  const fx=$("fFx");fx.hidden=!u;fx.textContent=`ドルの金額は、1ドル=${usdRate()}円で円に直して合計します（為替レートは「設定」で変えられます）。配当は米国で10%引かれてから、日本の税金がかかります。`;
+  $("fMonNote").textContent=u?"米国株・米国ETFは、たいてい年4回（3か月ごと）に入ります。":"3月決算の会社は、たいてい6月と12月に入ります。ETFは決算月（年1〜4回）に入ります。";syncDiv()}
+$("fCcy").addEventListener("change",ccySync);
 function kabuSync(){const u=kabuUrl($("fCode").value),a=$("fKabu");a.hidden=!u;if(u)a.href=u;else a.removeAttribute("href")}
 function openEdit(){
   const s=current;if(!s)return;editId=s.id;$("form").reset();$("fErr").textContent="";$("fRef").hidden=true;
-  $("fName").value=s.name;$("fCode").value=s.code||"";sel.value=s.sector;$("fShares").value=s.shares;$("fPrice").value=s.price||"";$("fDps").value=s.dps;$("fCur").value=s.cur||"";$("fAcct").value=s.acct||"";setMonths(monthsOf(s));
+  $("fName").value=s.name;$("fCode").value=s.code||"";sel.value=s.sector;$("fShares").value=s.shares;$("fPrice").value=s.price||"";$("fDps").value=s.dps;$("fCur").value=s.cur||"";$("fAcct").value=s.acct||"";$("fCcy").value=isUS(s)?"USD":"JPY";ccySync();setMonths(monthsOf(s));
   lastDiv="dps";syncDiv();$("fTitle").textContent="銘柄を編集";$("fSubmit").textContent="保存する";kabuSync();show("add");
 }
 $("editBtn").onclick=openEdit;
@@ -1410,11 +1508,11 @@ document.querySelectorAll(".ecell").forEach(c=>{
   const close=()=>{if(ed.hidden)return;ed.hidden=true;[...c.children].forEach(ch=>{if(ch!==ed)ch.hidden=false})};editorClosers.push(close);
   const open=()=>{if(!ed.hidden||!current)return;closeEditors();const f=c.dataset.f,s=current,base=s.cur||s.price;
     inp.value=f==="yield"?(base?(s.dps/base*100).toFixed(2):""):f==="cur"?(s.cur||""):s[f];
-    inp.step=f==="shares"?"1":"0.01";inp.placeholder=f==="yield"?"iSPEEDの利回り":f==="cur"?"iSPEEDの現在値":"";inp.style.borderColor="";
+    inp.step=f==="shares"&&!isUS(s)?"1":f==="shares"?"0.0001":"0.01";inp.placeholder=f==="yield"?"iSPEEDの利回り":f==="cur"?"iSPEEDの現在値":"";inp.style.borderColor="";
     [...c.children].forEach(ch=>{if(ch!==ed&&!ch.classList.contains("lbl"))ch.hidden=true});ed.hidden=false;inp.focus();inp.select()};
   const commit=()=>{const s=current;if(!s)return;const f=c.dataset.f,v=+inp.value,bad=()=>{inp.style.borderColor="var(--bad)";inp.focus()};
     if(inp.value===""&&f!=="cur")return bad();
-    if(f==="shares"){if(!(v>=1))return bad();s.shares=Math.round(v)}
+    if(f==="shares"){if(isUS(s)?!(v>0):!(v>=1))return bad();s.shares=isUS(s)?Math.round(v*1e4)/1e4:Math.round(v)}
     else if(f==="price"){if(!(v>0))return bad();s.price=v}
     else if(f==="cur"){s.cur=v>0?v:0;SRC_HINT.cur="手入力"}
     else if(f==="dps"){if(!(v>=0))return bad();s.dps=v;s.est=false;s.noDiv=v===0;SRC_HINT.dps="手入力"}
@@ -1434,7 +1532,7 @@ function yearPlan(){
   const act={},actM=Array(13).fill(0),M=Array.from({length:13},()=>({got:0,fc:0})),rows=new Map();
   mine.forEach(r=>{const m=+r.date.slice(5,7);if(!(m>=1&&m<=12))return;actM[m]+=r.amount;const k=r.sid+"|"+m;act[k]=(act[k]||0)+r.amount});
   const rowOf=(key,name,code)=>{if(!rows.has(key))rows.set(key,{name,code,got:0,total:0});return rows.get(key)};
-  stocks.forEach(s=>{const ms=monthsOf(s),f=annual(s)/ms.length*(s.acct==="NISA"?1:1-TAXR),row=rowOf(s.code?"c"+norm(s.code):"n"+norm(s.name),s.name,s.code||"");
+  stocks.forEach(s=>{const ms=monthsOf(s),f=annual(s)/ms.length*netOf(s),row=rowOf(s.code?"c"+norm(s.code):"n"+norm(s.name),s.name,s.code||"");
     for(let m=1;m<=12;m++){const a=act[s.id+"|"+m]||0,fc=ms.includes(m)?f:0;if(a>0){M[m].got+=a;row.got+=a;const extra=m>=now?Math.max(0,fc-a):0;M[m].fc+=extra;row.total+=a+extra}else if(fc>0){M[m].fc+=fc;row.total+=fc}}});
   const known=new Set(stocks.map(s=>s.id));
   mine.forEach(r=>{if(known.has(r.sid))return;const m=+r.date.slice(5,7);if(!(m>=1&&m<=12))return;M[m].got+=r.amount;const row=rowOf("r"+norm(r.name||"?"),r.name||"（削除した銘柄）","");row.got+=r.amount;row.total+=r.amount});
@@ -1504,6 +1602,7 @@ function donutGroups(total){
   if(!total)return [];const g=new Map();
   stocks.forEach(s=>{const v=valueOf(s);if(!(v>0))return;let k,name,full,col;
     if(pMode==="sector"){k=s.sector;name=full=(SECTORS[k]||SECTORS.factory).label;col=SCOL[k]||"#999"}
+    else if(pMode==="region"){const e=s.sector==="etf";name=full=(isUS(s)?"米国":"日本")+(e?"のETF":"株");k=name;col={"日本株":"#e8a0a8","米国株":"#7fa6d8","日本のETF":"#f0c070","米国のETF":"#8fcfb0"}[name]}
     else if(pMode==="acct"){k=s.acct||"指定なし";name=full=s.acct?s.acct+"口座":"口座指定なし";col={"NISA":"#e8a0a8","特定":"#9fd8f0","一般":"#f0a040"}[s.acct]||"#c9c3b0"}
     else{k=s.code?norm(s.code):norm(s.name);const nm=String(s.name);name=(nm.length>6?nm.slice(0,5)+"…":nm)+(s.code?`(${s.code})`:"");full=nm+(s.code?`（${s.code}）`:"");col=null}
     if(!g.has(k))g.set(k,{k,name,full,col,v:0});g.get(k).v+=v});
@@ -1555,7 +1654,7 @@ function renderPort(){
   const ks=Object.keys(hist).sort().slice(-12);
   const rg=sales.reduce((a,x)=>a+x.gain,0),rt=sales.reduce((a,x)=>a+(x.tax||0),0),rgEl=$("rGain");
   rgEl.textContent=sales.length?signYen(rg):"—";rgEl.className="mid num"+(sales.length?(rg>=0?" pos":" neg"):"");$("rTax").textContent=sales.length?yen(rt):"—";
-  $("rList").innerHTML=sales.length?sales.slice(0,30).map(x=>`<div class="lrow2"><span class="s">${esc(x.date)}</span><span>${esc(x.name)}${x.acct?`<span class="acct">${esc(x.acct)}</span>`:""}<br><span class="s">${x.qty}株 ${yen(x.buy,x.buy%1?1:0)} → ${yen(x.sell,x.sell%1?1:0)}</span></span><span class="num ${x.gain>=0?"pos":"neg"}">${signYen(x.gain)}</span></div>`).join(""):'<p class="note">まだ売却した銘柄はありません。</p>';
+  $("rList").innerHTML=sales.length?sales.slice(0,30).map(x=>`<div class="lrow2"><span class="s">${esc(x.date)}</span><span>${esc(x.name)}${x.acct?`<span class="acct">${esc(x.acct)}</span>`:""}<br><span class="s">${x.qty}株 ${money(x,x.buy)} → ${money(x,x.sell)}</span></span><span class="num ${x.gain>=0?"pos":"neg"}">${signYen(x.gain)}</span></div>`).join(""):'<p class="note">まだ売却した銘柄はありません。</p>';
   $("hChart").innerHTML=barSvg(ks.map((k,i)=>({label:+k.slice(5)+"月",val:hist[k].v,hl:i===ks.length-1})));
 }
 /* 並び替え・選択・売却 */
@@ -1565,24 +1664,24 @@ $("selAll").onclick=()=>{if(picked.size===stocks.length)picked.clear();else stoc
 $("selClear").onclick=()=>{picked.clear();render()};
 let sellRows=[];
 /* 税金は概算。口座が未設定なら計算しない（null） */
-const taxOf=(s,g)=>!s.acct?null:s.acct==="NISA"||g<=0?0:Math.floor(g*0.20315);
+const taxOf=(s,g)=>!s.acct?null:s.acct==="NISA"||g<=0?0:Math.floor(g*0.20315);/* g は円 */
 $("sellOpen").onclick=()=>{sellRows=[...picked].map(id=>stocks.find(s=>s.id===id)).filter(Boolean).map(s=>({s,qty:s.shares,px:s.cur||s.price}));drawSell();show("sell")};
 $("sellBack").onclick=()=>show("home");
 function drawSell(){const L=$("sellList");L.innerHTML="";
   sellRows.forEach((r,i)=>{const d=document.createElement("div");d.className="cell";
-    d.innerHTML=`<b>${esc(r.s.name)}</b>${r.s.acct?`<span class="acct">${r.s.acct}</span>`:""}<div class="s">持ち株 ${r.s.shares}株 ・ 買った株価 ${yen(r.s.price,r.s.price%1?1:0)}</div><div class="three"><label>売る株数<input type="number" min="1" max="${r.s.shares}" step="1" value="${r.qty}" data-i="${i}" data-k="qty"></label><label>売値（円）<input type="number" min="0" step="0.1" value="${r.px}" data-i="${i}" data-k="px"></label></div><div class="gain num" id="sl${i}" style="margin-top:6px"></div>`;
+    d.innerHTML=`<b>${esc(r.s.name)}</b>${r.s.acct?`<span class="acct">${r.s.acct}</span>`:""}<div class="s">持ち株 ${r.s.shares}株 ・ 買った株価 ${money(r.s,r.s.price)}${isUS(r.s)?` ・ 1ドル=${usdRate()}円で計算`:""}</div><div class="three"><label>売る株数<input type="number" min="${isUS(r.s)?"0.0001":"1"}" max="${r.s.shares}" step="${isUS(r.s)?"0.0001":"1"}" value="${r.qty}" data-i="${i}" data-k="qty"></label><label>売値（${isUS(r.s)?"ドル":"円"}）<input type="number" min="0" step="${isUS(r.s)?"0.01":"0.1"}" value="${r.px}" data-i="${i}" data-k="px"></label></div><div class="gain num" id="sl${i}" style="margin-top:6px"></div>`;
     L.appendChild(d)});
   L.querySelectorAll("input").forEach(inp=>{inp.oninput=()=>{sellRows[+inp.dataset.i][inp.dataset.k]=+inp.value;calcSell()}});calcSell()}
 function calcSell(){let take=0,gain=0,tax=0,unk=0,bad=!sellRows.length;
   sellRows.forEach((r,i)=>{const q=r.qty,p=r.px,el=$("sl"+i);
-    if(!(q>=1&&q<=r.s.shares&&Number.isInteger(q)&&p>0)){bad=true;el.textContent=`売る株数（1〜${r.s.shares}）と売値を入れてください`;el.className="gain warn";return}
-    const g=(p-r.s.price)*q,tx=taxOf(r.s,g);if(tx===null)unk++;take+=p*q-(tx||0);gain+=g;tax+=tx||0;el.textContent=`損益 ${signYen(g)} ・ `+(tx===null?"税金：口座が未設定のため計算していません":`税金の概算 ${yen(tx)}`);el.className="gain num "+(g>=0?"pos":"neg")});
+    if(!((isUS(r.s)?q>0:q>=1&&Number.isInteger(q))&&q<=r.s.shares&&p>0)){bad=true;el.textContent=`売る株数（${isUS(r.s)?"":"1〜"}${r.s.shares}${isUS(r.s)?"まで":""}）と売値を入れてください`;el.className="gain warn";return}
+    const fx=fxOf(r.s),g=(p-r.s.price)*q*fx,tx=taxOf(r.s,g);if(tx===null)unk++;take+=p*q*fx-(tx||0);gain+=g;tax+=tx||0;el.textContent=`損益 ${signYen(g)} ・ `+(tx===null?"税金：口座が未設定のため計算していません":`税金の概算 ${yen(tx)}`);el.className="gain num "+(g>=0?"pos":"neg")});
   $("sTake").textContent=yen(Math.round(take));const sg=$("sGain");sg.textContent=signYen(gain);sg.className="mid num "+(gain>=0?"pos":"neg");$("sTax").textContent="税金の概算 "+yen(tax)+(unk?`（口座未設定の${unk}件は税引前）`:"");
   $("sellGo").disabled=bad;return {take,gain,tax,bad}}
 $("sellGo").onclick=()=>{const res=calcSell();if(res.bad)return;let crewN=0;const d=new Date(),date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
-  HOME_CREW=[];sellRows.forEach(r=>{crewN+=workersOf(r.s);HOME_CREW.push(...crewEntries(r.s));const g=(r.px-r.s.price)*r.qty;
-    sales.unshift({date,name:r.s.name,acct:r.s.acct||"",qty:r.qty,buy:r.s.price,sell:r.px,gain:Math.round(g),tax:taxOf(r.s,g)});
-    if(r.qty>=r.s.shares){stocks=stocks.filter(x=>x!==r.s);picked.delete(r.s.id)}else r.s.shares-=r.qty});
+  HOME_CREW=[];sellRows.forEach(r=>{crewN+=workersOf(r.s);HOME_CREW.push(...crewEntries(r.s));const g=(r.px-r.s.price)*r.qty*fxOf(r.s);
+    sales.unshift({date,name:r.s.name,acct:r.s.acct||"",qty:r.qty,buy:r.s.price,sell:r.px,gain:Math.round(g),tax:taxOf(r.s,g),...(isUS(r.s)?{ccy:"USD",fx:usdRate()}:{})});
+    if(r.qty>=r.s.shares-1e-9){stocks=stocks.filter(x=>x!==r.s);picked.delete(r.s.id)}else r.s.shares=isUS(r.s)?Math.round((r.s.shares-r.qty)*1e4)/1e4:r.s.shares-r.qty});
   sales=sales.slice(0,200);saveSales();save();picked.clear();sellRows=[];render();playHome(Math.min(8,Math.max(1,crewN)),res)};
 let ovRun=false;
 function playHome(k,res){const up=res.gain>=0;$("ov").hidden=false;
@@ -1595,21 +1694,22 @@ $("portBtn").onclick=()=>{renderPort();show("port")};
 /* 設定：社員の増え方 */
 const PRESETS=[10000,50000,100000,500000,1000000];
 PRESETS.forEach(v=>{const b=document.createElement("button");b.type="button";b.textContent=manYen(v)+"ごと";b.dataset.v=v;b.onclick=()=>{$("cfgPer").value=v;applyCfg()};$("cfgPresets").appendChild(b)});
-function paintCfg(){$("cfgPer").value=CFG.perYen;$("cfgMax").value=CFG.max;$("cfgGoal").value=CFG.goal||"";$("cfgPresets").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===CFG.perYen));
+function paintCfg(){$("cfgPer").value=CFG.perYen;$("cfgMax").value=CFG.max;$("cfgGoal").value=CFG.goal||"";$("cfgUsd").value=CFG.usd;$("cfgPresets").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===CFG.perYen));
   const inv=stocks.reduce((a,s)=>a+investOf(s),0);$("cfgPrev").textContent=`今の取得金額の合計 ${yen(Math.round(inv))} → 街の社員 ${crewCount(inv)}人（${manYen(CFG.perYen)}ごとに1人・最大${CFG.max}人）`}
-function applyCfg(){const per=Math.round(+$("cfgPer").value),mx=Math.round(+$("cfgMax").value),gl=Math.round(+$("cfgGoal").value||0),er=$("cfgErr");
+function applyCfg(){const per=Math.round(+$("cfgPer").value),mx=Math.round(+$("cfgMax").value),gl=Math.round(+$("cfgGoal").value||0),fx=Math.round(+$("cfgUsd").value*100)/100,er=$("cfgErr");
+  if(!(fx>=50&&fx<=400))return er.textContent="為替レートは1ドル=50〜400円の間で入れてください。";
   if(!(gl>=0&&gl<=1e9))return er.textContent="目標金額は0円〜10億円の間で入れてください。";
   if(!(per>=1000&&per<=100000000))return er.textContent="1人あたりの金額は1,000円〜1億円の間で入れてください。";
   if(!(mx>=1&&mx<=30))return er.textContent="最大人数は1〜30人の間で入れてください。";
-  er.textContent="";CFG={perYen:per,max:mx,goal:gl};try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG))}catch(e){er.textContent="設定を保存できませんでした（この画面を閉じると元に戻ります）。"}
+  er.textContent="";CFG={...CFG,perYen:per,max:mx,goal:gl,usd:fx};try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG))}catch(e){er.textContent="設定を保存できませんでした（この画面を閉じると元に戻ります）。"}
   render();paintCfg()}
-$("cfgPer").addEventListener("change",applyCfg);$("cfgGoal").addEventListener("change",applyCfg);$("cfgMax").addEventListener("change",applyCfg);
+$("cfgPer").addEventListener("change",applyCfg);$("cfgGoal").addEventListener("change",applyCfg);$("cfgUsd").addEventListener("change",applyCfg);$("cfgMax").addEventListener("change",applyCfg);
 $("setBtn").onclick=()=>{paintCfg();$("bkMsg").textContent="";$("bkRes").textContent="";$("bkConfirm").hidden=true;show("settings")};$("setBack").onclick=()=>show("home");
 $("aboutBtn").onclick=()=>show("about");
 /* 株価をまとめて更新 */
 function drawQuick(){const L=$("qList");L.innerHTML="";$("qErr").textContent="";
   stocks.forEach((s,i)=>{const d=document.createElement("div");d.className="qrow";
-    d.innerHTML=`<label for="q${i}">${esc(s.name)}${s.acct?`<span class="acct">${esc(s.acct)}</span>`:""}<span class="s">買値 ${s.price?yen(s.price,s.price%1?1:0):"—"}${s.cur>0?` ・ 前回 ${yen(s.cur,s.cur%1?1:0)}（${s.curAt?mdStr(s.curAt):"日付不明"}）`:""}</span></label><input id="q${i}" type="number" min="0" step="0.1" inputmode="decimal" placeholder="今の株価" data-id="${esc(s.id)}">`;L.appendChild(d)})}
+    d.innerHTML=`<label for="q${i}">${esc(s.name)}${s.acct?`<span class="acct">${esc(s.acct)}</span>`:""}<span class="s">${isUS(s)?"ドル ・ ":""}買値 ${s.price?money(s,s.price):"—"}${s.cur>0?` ・ 前回 ${money(s,s.cur)}（${s.curAt?mdStr(s.curAt):"日付不明"}）`:""}</span></label><input id="q${i}" type="number" min="0" step="0.1" inputmode="decimal" placeholder="${isUS(s)?"今の株価（ドル）":"今の株価"}" data-id="${esc(s.id)}">`;L.appendChild(d)})}
 $("quickBtn").onclick=()=>{drawQuick();show("quick")};$("quickBack").onclick=()=>show("home");
 $("qSave").onclick=()=>{const ins=[...$("qList").querySelectorAll("input")];let n=0,bad=0;
   ins.forEach(inp=>{if(inp.value==="")return;const v=+inp.value;if(!(v>0&&v<1e8)){bad++;inp.style.borderColor="var(--bad)";return}
@@ -1632,12 +1732,12 @@ $("bkCopy").onclick=async()=>{const m=$("bkMsg"),t=makeBackup();try{await naviga
   catch(e){const ta=$("bkText");ta.value=t;ta.focus();ta.select();m.textContent="自動でコピーできなかったので、下の欄に表示しました。全部選んでコピーしてください。"}};
 const ACCT_OK=new Set(["","特定","NISA","一般"]);
 function cleanStock(o,seen){if(!o||typeof o!=="object")return null;const name=String(o.name||"").trim().slice(0,60);if(!name)return null;
-  const sh=Math.round(+o.shares),pr=+o.price,dps=+o.dps||0,cur=+o.cur||0;if(!(sh>=1&&sh<=1e9)||!(pr>=0&&pr<=1e8)||!(dps>=0&&dps<=1e7)||!(cur>=0&&cur<=1e8))return null;
-  let code=String(o.code||"").normalize("NFKC").toUpperCase().replace(/[^0-9A-Z]/g,"");if(code&&!/^[0-9][0-9A-Z]{3,4}$/.test(code))code="";
+  const us=o.ccy==="USD",sh=us?Math.round(+o.shares*1e4)/1e4:Math.round(+o.shares),pr=+o.price,dps=+o.dps||0,cur=+o.cur||0;if(!(sh>=(us?0.0001:1)&&sh<=1e9)||!(pr>=0&&pr<=1e8)||!(dps>=0&&dps<=1e7)||!(cur>=0&&cur<=1e8))return null;
+  let code=String(o.code||"").normalize("NFKC").toUpperCase().replace(/[^0-9A-Z.\-]/g,"");if(code&&!JP_CODE.test(code)&&!US_CODE.test(code))code="";
   const acct=ACCT_OK.has(o.acct)?o.acct:"",key=(code||norm(name))+"|"+acct;if(seen.has(key))return "dup";seen.add(key);
   let id=String(o.id||"").replace(/[^\w-]/g,"").slice(0,40);if(!id||seen.has("#"+id))id="u"+Date.now()+"-"+seen.size;seen.add("#"+id);
   const months=Array.isArray(o.months)?[...new Set(o.months.map(Number).filter(v=>v>=1&&v<=12))].sort((a,b)=>a-b):[];
-  const out={id,name,code,acct,sector:SECTORS[o.sector]?o.sector:"factory",shares:sh,price:pr,dps,cur,months:months.length?months:[6,12],est:!!o.est,noDiv:!!o.noDiv};
+  const out={id,name,code,...(us?{ccy:"USD"}:{}),acct,sector:SECTORS[o.sector]?o.sector:"factory",shares:sh,price:pr,dps,cur,months:months.length?months:[6,12],est:!!o.est,noDiv:!!o.noDiv};
   ["curAt","dpsAt"].forEach(k=>{if(typeof o[k]==="string"&&!isNaN(new Date(o[k])))out[k]=o[k]});["curSrc","dpsSrc"].forEach(k=>{if(typeof o[k]==="string")out[k]=o[k].slice(0,30)});
   if(Array.isArray(o.crew))out.crew=o.crew.filter(e=>e&&SPECIES[e.a]).slice(0,30).map(e=>({a:e.a,n:String(e.n||"").slice(0,10),r:String(e.r||"").slice(0,12),h:/^#[0-9a-f]{6}$/i.test(e.h)?e.h:"#f4c95d"}));
   out._curV=out.cur;out._dpsV=out.dps;return out}
@@ -1680,7 +1780,7 @@ let sampleFn=null,sampleLim=null,scanRows=[],scanCtl=null;
 (async()=>{try{const s=await window.claude?.use?.("sample");if(!s)return;const lim=await s.limits().catch(()=>null);if(!lim||!lim.images)return;sampleFn=s;sampleLim=lim;$("shotNote").textContent="iSPEEDやiGrowの「保有商品」画面のスクリーンショットを選んでください。何枚かまとめて選べます。Claudeで開いているので、Claudeが画像を読み、配当も調べます（あなたのClaudeの利用枠を使います）。";render()}catch(e){}})();
 async function estimateDivs(list,signal){
   const q=list.map(x=>`${x.code||"コード不明"} ${x.name}`).join("\n");
-  const r=await sampleFn.json(`次の日本株それぞれについて、1株あたりの年間配当（最新の会社予想。わからなければ直近の実績）と、配当金が入金される月（権利確定月のおよそ3か月後。例：3月・9月確定なら6月と12月）を答えてください。株式分割があった場合は分割後の金額にしてください。記憶している中でいちばん新しい値を必ず数値で答えてください。まったく知らない銘柄だけ dps を null にしてください。JSON配列だけで答えます。形: [{"code":"5802","name":"住友電気工業","dps":44,"months":[6,12]}]\n\n${q}`,signal?{signal}:{});
+  const r=await sampleFn.json(`次の銘柄それぞれについて、1株（1口）あたりの年間配当（最新の会社予想。わからなければ直近の実績。ETFは直近1年の分配金の合計）と、配当金が入金される月（日本株は権利確定月のおよそ3か月後。例：3月・9月確定なら6月と12月。米国株・米国ETFは支払月）を答えてください。日本株・国内ETFは円、英字ティッカーの米国株・米国ETFはドルで答えてください。株式分割があった場合は分割後の金額にしてください。記憶している中でいちばん新しい値を必ず数値で答えてください。まったく知らない銘柄だけ dps を null にしてください。JSON配列だけで答えます。形: [{"code":"5802","name":"住友電気工業","dps":44,"months":[6,12]}]\n\n${q}`,signal?{signal}:{});
   return Array.isArray(r)?r:[];
 }
 const matchEst=(arr,x)=>arr.find(e=>e&&((x.code&&norm(String(e.code))===norm(x.code))||norm(String(e.name||""))===norm(x.name)));
@@ -1694,14 +1794,15 @@ $("estBtn").onclick=async()=>{
     st.textContent=n?`${n}銘柄の配当を入れました。Claudeの推定なので、念のためiSPEEDで確かめてください。`+(n<need.length?"わからなかった銘柄は編集から入れてください。":""):"配当がわかりませんでした。編集から配当利回りを入れてください。";
   }catch(err){st.textContent=scanErr(err)}finally{b.disabled=false}
 };
-const SCAN_PROMPT=`これは日本の証券会社アプリの保有商品画面のスクリーンショットです。写っている「国内株式（日本の個別株）」だけを読み取り、JSON配列だけで答えてください。投資信託・米国株・預り金は含めません。
-各要素の形: {"name":銘柄名, "code":4桁の銘柄コード(写っていなければ空文字), "shares":保有株数, "buy":平均取得単価(円), "cur":現在値(円), "value":時価評価額(円), "gain":評価損益(円、マイナスは負の数), "sector":業種, "yield":配当利回りや当利回り(%), "dayChange":前日比(円), "dayChangePct":前日比率(%), "account":口座区分(NISA・特定・一般。画面に書かれていればそのまま、なければ空文字), "lending":その行に「貸株対象」のマークがあればtrue、なければfalse}
+const SCAN_PROMPT=`これは日本の証券会社アプリの保有商品画面のスクリーンショットです。写っている「国内株式（日本の個別株）」「国内ETF」「米国株式」「米国ETF」を読み取り、JSON配列だけで答えてください。投資信託・預り金は含めません。
+各要素の形: {"name":銘柄名(米国株はカタカナの会社名があればそれ), "code":4桁の銘柄コードか米国株のティッカー(写っていなければ空文字), "ccy":米国株・米国ETFなら"USD"、それ以外は"JPY", "shares":保有株数(口数), "buy":平均取得単価(米国株はドル), "cur":現在値(米国株はドル), "value":時価評価額(buyやcurと同じ通貨。米国株で円しか書かれていなければnull), "gain":評価損益(valueと同じ通貨、マイナスは負の数), "sector":業種, "yield":配当利回りや当利回り(%), "dayChange":前日比(円), "dayChangePct":前日比率(%), "account":口座区分(NISA・特定・一般。画面に書かれていればそのまま、なければ空文字), "lending":その行に「貸株対象」のマークがあればtrue、なければfalse}
 同じ銘柄が複数行（NISA口座と特定口座など）あれば、まとめずに行ごとに全部出してください。銘柄名が「…」で途中までしか表示されていないときは、銘柄コードから正式な会社名を補ってください。
 数字はカンマなしの数値にしてください。画面に書かれていない数字は推測せず null にしてください。
 sector はその会社の本業にいちばん近いものを次から一つ選んでください: ${Object.entries(SECTORS).map(([k,v])=>k+"("+v.label+")").join(", ")}
 例: [{"name":"住友電気工業","code":"5802","shares":100,"buy":1500,"cur":1431,"value":143100,"gain":-6900,"sector":"cable"}]
-国内株式が写っていなければ [] と答えてください。`;
-const numOf=v=>{if(v==null||v==="")return null;const n=+String(v).replace(/[,円株\s+]/g,"");return isFinite(n)?n:null};
+米国株・ETFの例: {"name":"コカ・コーラ","code":"KO","ccy":"USD","shares":10,"buy":60.5,"cur":70.1,"value":701,"gain":96,"sector":"food"}、{"name":"バンガード 米国高配当株式ETF","code":"VYM","ccy":"USD",...,"sector":"etf"}。ETFの sector は etf にしてください。
+株式もETFも写っていなければ [] と答えてください。`;
+const numOf=v=>{if(v==null||v==="")return null;const n=+String(v).replace(/[,円株口\s+$＄]|USD|ドル/g,"");return isFinite(n)?n:null};
 const ACCTS=["","特定","NISA","一般"];
 const acctOf=s=>s.acct||"";
 const acctNorm=v=>{const t=norm(String(v||""));return t.includes("nisa")||t.includes("にーさ")||t.includes("成長")||t.includes("つみたて")?"NISA":t.includes("特定")?"特定":t.includes("一般")?"一般":""};
@@ -1722,23 +1823,25 @@ function mergeRows(rows){
     const s1=+e.shares||0,s2=+r.shares||0;e.buy=s1&&s2&&e.buy&&r.buy?Math.round((e.buy*s1+r.buy*s2)/(s1+s2)*10)/10:(e.buy||r.buy);
     const no=v=>v===""||v==null;e.shares=no(e.shares)!==no(r.shares)?"":add(e.shares,r.shares);e.val=add(e.val,r.val);e.gain=add(e.gain,r.gain);e.cur=e.cur||r.cur;if(e.yld==null)e.yld=r.yld});
   return [...m.values()]}
-function prepRows(rows){const cl=new Set();rows.forEach(r=>{const ex=findEx(r,cl),ref=ex?(ex.cur||ex.price):0;if(ex)cl.add(ex);
-  if(!r.shares&&ex&&r.val){const c=r.val/ex.shares;if(ref&&c/ref<1.6&&c/ref>0.6){r.shares=ex.shares;r.cur=Math.round(c*10)/10}else if(ref)r.sugShares=Math.max(1,Math.round(r.val/ref))}
-  if(!r.cur&&r.val&&+r.shares)r.cur=Math.round(r.val/ +r.shares*10)/10;
+function prepRows(rows){const cl=new Set();rows.forEach(r=>{const ex=findEx(r,cl),ref=ex?(ex.cur||ex.price):0,r2=v=>r.ccy==="USD"?Math.round(v*100)/100:Math.round(v*10)/10;if(ex)cl.add(ex);
+  if(!r.shares&&ex&&r.val){const c=r.val/ex.shares;if(ref&&c/ref<1.6&&c/ref>0.6){r.shares=ex.shares;r.cur=r2(c)}else if(ref)r.sugShares=Math.max(1,Math.round(r.val/ref))}
+  if(!r.cur&&r.val&&+r.shares)r.cur=r2(r.val/ +r.shares);
   if(r.yld===0){r.dps=0;r.noDiv=true}
   else if(r.yld>0){const base=+r.cur||ref||+r.buy;if(base){r.dps=Math.round(base*r.yld/100*100)/100;r.fromYield=true;r.est=false}}});return rows}
 function normRow(o){
   if(!o||typeof o!=="object")return null;let name=String(o.name||"").trim();if(!name)return null;
-  let code=norm(String(o.code||"")).replace(/[^0-9a-z]/g,"").slice(0,5);
+  let code=norm(String(o.code||"")).replace(/[^0-9a-z.\-]/g,"").slice(0,7);
   let sh=numOf(o.shares),buy=numOf(o.buy),cur=numOf(o.cur),val=numOf(o.value);const gain=numOf(o.gain),yld=numOf(o.yield),dc=numOf(o.dayChange),dp=numOf(o.dayChangePct);
   if(val==null&&dc!=null&&dp)val=dc/(dp/100)*(1+dp/100);
   if(!cur&&val&&sh)cur=val/sh;
   if(!buy&&val!=null&&gain!=null&&sh)buy=(val-gain)/sh;
   if(!sh&&val&&cur)sh=Math.round(val/cur);
-  const nn=norm(name).replace(/(…|‥|\.)+$/,""),hit=LIST.find(x=>code&&norm(x.code)===code)||LIST.find(x=>norm(x.name)===nn)||LIST.find(x=>nn.length>=2&&norm(x.name).startsWith(nn))||LIST.find(x=>nn.length>=2&&(norm(x.name).includes(nn)||nn.includes(norm(x.name))));
+  const usIn=String(o.ccy).toUpperCase()==="USD"||US_CODE.test(code.toUpperCase()),PL=LIST.filter(x=>(x.ccy==="USD")===usIn||x.sector==="etf"&&!usIn&&x.ccy!=="USD");
+  const nn=norm(name).replace(/(…|‥|\.)+$/,""),hit=LIST.find(x=>code&&norm(x.code)===code)||PL.find(x=>norm(x.name)===nn)||PL.find(x=>nn.length>=2&&norm(x.name).startsWith(nn))||PL.find(x=>nn.length>=2&&(norm(x.name).includes(nn)||nn.includes(norm(x.name))));
   const sector=hit?hit.sector:(SECTORS[o.sector]?String(o.sector):guessSector(o.name));
   if(hit){code=hit.code;name=hit.name}else code=code.toUpperCase();
-  return {name,code,sector,shares:sh||"",buy:buy?Math.round(buy*10)/10:"",cur:cur?Math.round(cur*10)/10:"",dps:hit&&hit.d!=null?hit.d:0,months:code?defMonths(code):null,val,gain,yld,acct:acctNorm(o.account),lend:o.lending===true||o.lending==="true",on:true};
+  const ccy=hit?(hit.ccy||"JPY"):(String(o.ccy).toUpperCase()==="USD"||US_CODE.test(code))?"USD":"JPY",r2=v=>ccy==="USD"?Math.round(v*100)/100:Math.round(v*10)/10;
+  return {name,code,ccy,sector,shares:sh||"",buy:buy?r2(buy):"",cur:cur?r2(cur):"",dps:hit&&hit.d!=null?hit.d:0,months:hit&&hit.m?hit.m:code?defMonths(code):null,val,gain,yld,acct:acctNorm(o.account),lend:o.lending===true||o.lending==="true",on:true};
 }
 let scanShown=null;
 function drawScan(){
@@ -1746,10 +1849,10 @@ function drawScan(){
   const L=$("scanList");L.innerHTML="";const dcl=new Set();
   scanRows.forEach((r,i)=>{const d=document.createElement("div");d.className="cell";
     const exS=findEx(r,dcl),dup=!!exS;if(exS)dcl.add(exS);
-    d.innerHTML=`<label class="chk"><input type="checkbox" ${r.on?"checked":""} data-i="${i}" data-k="on"><b>${esc(r.name)}</b>${r.acct?`<span class="acct">${r.acct}</span>`:""}<span class="s">${r.code?esc(r.code)+" ・ ":""}${SECTORS[r.sector].label}${dup?" ・ 登録済みを上書き":""}${r.noDiv?" ・ 配当なし":r.fromYield?" ・ 配当は画面の利回りから計算":r.yld>0?` ・ 利回り${r.yld}%（取り込むと配当を計算）`:r.est?" ・ 配当はClaudeの推定":r.dps?"":" ・ 配当は後で入力"}</span></label>
-      <div class="three"><label>株数<input type="number" min="1" step="1" value="${r.shares}" data-i="${i}" data-k="shares"></label><label>取得単価<input type="number" min="0" step="0.1" value="${r.buy}" data-i="${i}" data-k="buy"></label><label>現在値<input type="number" min="0" step="0.1" value="${r.cur}" data-i="${i}" data-k="cur"></label><label>1株配当（円/年）<input type="number" min="0" step="0.01" value="${r.dps||""}" data-i="${i}" data-k="dps"></label><label>口座<select data-i="${i}" data-k="acct">${ACCTS.map(a=>`<option value="${a}"${(r.acct||"")===a?" selected":""}>${a||"指定なし"}</option>`).join("")}</select></label></div>`
-      +(!r.shares&&r.val!=null&&!dup?`<p class="note" style="margin-top:6px">株数が写っていませんでした。評価額は ${yen(Math.round(r.val))} です。株数を入れると、取得単価と現在値を計算します。</p>`:"")
-      +(dup&&r.sugShares?`<p class="note" style="margin-top:6px;color:var(--bad)">画面の評価額 ${yen(Math.round(r.val))} からだと約${r.sugShares}株ですが、登録済みは${exS.shares}株です。株数が違っていたら「株数」に正しい数を入れてください。</p>`:"");
+    d.innerHTML=`<label class="chk"><input type="checkbox" ${r.on?"checked":""} data-i="${i}" data-k="on"><b>${esc(r.name)}</b>${r.acct?`<span class="acct">${r.acct}</span>`:""}<span class="s">${r.code?esc(r.code)+" ・ ":""}${r.ccy==="USD"?"米国・ドル ・ ":""}${SECTORS[r.sector].label}${dup?" ・ 登録済みを上書き":""}${r.noDiv?" ・ 配当なし":r.fromYield?" ・ 配当は画面の利回りから計算":r.yld>0?` ・ 利回り${r.yld}%（取り込むと配当を計算）`:r.est?" ・ 配当はClaudeの推定":r.dps?"":" ・ 配当は後で入力"}</span></label>
+      <div class="three"><label>株数<input type="number" min="${r.ccy==="USD"?"0.0001":"1"}" step="${r.ccy==="USD"?"0.0001":"1"}" value="${r.shares}" data-i="${i}" data-k="shares"></label><label>取得単価${r.ccy==="USD"?"（ドル）":""}<input type="number" min="0" step="${r.ccy==="USD"?"0.01":"0.1"}" value="${r.buy}" data-i="${i}" data-k="buy"></label><label>現在値${r.ccy==="USD"?"（ドル）":""}<input type="number" min="0" step="${r.ccy==="USD"?"0.01":"0.1"}" value="${r.cur}" data-i="${i}" data-k="cur"></label><label>1株配当（${r.ccy==="USD"?"ドル":"円"}/年）<input type="number" min="0" step="0.01" value="${r.dps||""}" data-i="${i}" data-k="dps"></label><label>口座<select data-i="${i}" data-k="acct">${ACCTS.map(a=>`<option value="${a}"${(r.acct||"")===a?" selected":""}>${a||"指定なし"}</option>`).join("")}</select></label></div>`
+      +(!r.shares&&r.val!=null&&!dup?`<p class="note" style="margin-top:6px">株数が写っていませんでした。評価額は ${r.ccy==="USD"?usd(r.val):yen(Math.round(r.val))} です。株数を入れると、取得単価と現在値を計算します。</p>`:"")
+      +(dup&&r.sugShares?`<p class="note" style="margin-top:6px;color:var(--bad)">画面の評価額 ${r.ccy==="USD"?usd(r.val):yen(Math.round(r.val))} からだと約${r.sugShares}株ですが、登録済みは${exS.shares}株です。株数が違っていたら「株数」に正しい数を入れてください。</p>`:"");
     L.appendChild(d)});
   L.querySelectorAll("input,select").forEach(inp=>{inp.oninput=inp.onchange=()=>{const r=scanRows[+inp.dataset.i];r[inp.dataset.k]=inp.type==="checkbox"?inp.checked:inp.value;if(inp.dataset.k==="dps")r.dpsEdited=true}});
   $("scanImport").hidden=!scanRows.length;
@@ -1760,20 +1863,20 @@ function parseCSVText(t){const rows=[];let row=[],f="",q=false;t=t.replace(/^\uF
   for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
     else if(ch==='"')q=true;else if(ch===D){row.push(f);f=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f=""}else f+=ch}
   if(f!==""||row.length){row.push(f);rows.push(row)}return rows.map(r=>r.map(c=>c.trim()))}
-const COLS={code:/^(銘柄)?コード$|銘柄コード|証券コード/,name:/^銘柄(名|名称)?$|銘柄名/,shares:/保有数量|^数量|株数|保有株数/,buy:/平均取得|取得単価|取得価額|取得価格|平均単価/,cur:/現在値|現在価格|^時価$|株価/,value:/評価額|時価評価/,gain:/評価損益(?!率)|損益(額|\[円\]|（円）)/,acct:/口座/};
+const COLS={code:/^(銘柄)?コード$|銘柄コード|証券コード|ティッカー|シンボル/,name:/^銘柄(名|名称)?$|銘柄名/,shares:/保有数量|^数量|株数|保有株数/,buy:/平均取得|取得単価|取得価額|取得価格|平均単価/,cur:/現在値|現在価格|^時価$|株価/,value:/評価額|時価評価/,gain:/評価損益(?!率)|損益(額|\[円\]|（円）)/,acct:/口座/};
 function findCols(h){const m={};h.forEach((c,i)=>{const t=c.replace(/\s|\[.*?\]|（.*?）|\(.*?\)/g,"");for(const k in COLS){if(m[k]===undefined&&COLS[k].test(k==="gain"?c:t)){if(k==="buy"&&/総額/.test(t))continue;if(k==="value"&&/損益/.test(t))continue;if(k==="cur"&&/前日|取得/.test(t))continue;m[k]=i;break}}});return m}
 function rowsFromTable(tbl){const out=[];let cols=null;
   tbl.forEach(r=>{if(!r.some(c=>c))return;const h=findCols(r);if((h.code!==undefined||h.name!==undefined)&&h.shares!==undefined&&r.filter(c=>/^[0-9,.\-+%円株]+$/.test(c)).length<2){cols=h;return}
     if(!cols)return;let code=String(r[cols.code]??"").normalize("NFKC").toUpperCase().replace(/[^0-9A-Z]/g,""),name=String(r[cols.name]??"").trim();
     if(cols.code===undefined){const mm=name.normalize("NFKC").match(/^([0-9][0-9A-Z]{3,4})\s*(.*)$/i);if(mm){code=mm[1].toUpperCase();name=mm[2]}}
     if(cols.name===cols.code||!name){const mm=String(r[cols.code]||"").normalize("NFKC").match(/^([0-9][0-9A-Z]{3,4})\s+(.+)$/);if(mm){code=mm[1].toUpperCase();name=mm[2]}}
-    if(!/^[0-9][0-9A-Z]{3,4}$/.test(code))return;
+    if(!/^[0-9][0-9A-Z]{3,4}$/.test(code)){const us=String(r[cols.code]??"").normalize("NFKC").trim().toUpperCase();if(US_CODE.test(us))code=us;else return}
     const g=k=>cols[k]===undefined?null:r[cols[k]];
     out.push({name:name||code,code,shares:g("shares"),buy:g("buy"),cur:g("cur"),value:g("value"),gain:g("gain"),account:g("acct")||""})});
   return out}
 function importTable(text){const st=$("scanStatus");let raw;try{raw=rowsFromTable(parseCSVText(text))}catch(e){raw=[]}
   scanRows=prepRows(assignLegacy(mergeRows(raw.map(normRow).filter(Boolean))));drawScan();
-  st.textContent=scanRows.length?`${scanRows.length}銘柄を見つけました。数字を確かめて、違うところは直してから取り込んでください。配当は候補リストにある銘柄だけ自動で入ります。`:"日本の個別株の行が見つかりませんでした。「銘柄コード」「保有数量」などの見出しがある表か確かめてください。";
+  st.textContent=scanRows.length?`${scanRows.length}銘柄を見つけました。数字を確かめて、違うところは直してから取り込んでください。配当は候補リストにある銘柄だけ自動で入ります。`:"株やETFの行が見つかりませんでした。「銘柄コード（ティッカー）」「保有数量」などの見出しがある表か確かめてください。";
   st.scrollIntoView({block:"nearest"})}
 async function readFileText(f){const buf=await f.arrayBuffer();let t=new TextDecoder("utf-8").decode(buf);if(t.includes("\uFFFD")){try{t=new TextDecoder("shift_jis").decode(buf)}catch(e){}}return t}
 $("csvFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>5e6){$("scanStatus").textContent="ファイルが大きすぎます（5MBまで）。";return}
@@ -2002,18 +2105,19 @@ $("scanImport").onclick=()=>{
     const ex=findEx(r,icl);if(ex){icl.add(ex);if(r.acct&&!ex.acct)ex.acct=r.acct}
     let dps=+r.dps||0,est=!!r.est;
     if(r.yld>0&&!r.dpsEdited){const base=cur||(ex&&(ex.cur||ex.price))||buy;if(base){dps=Math.round(base*r.yld/100*100)/100;est=false}}
-    if(ex){if(sh>0)ex.shares=sh;if(buy>0)ex.price=Math.round(buy*10)/10;if(cur>0)ex.cur=Math.round(cur*10)/10;delete ex.sample;
+    const R2=v=>r.ccy==="USD"?Math.round(v*100)/100:Math.round(v*10)/10,SH=v=>r.ccy==="USD"?Math.round(v*1e4)/1e4:Math.round(v);
+    if(ex){if(sh>0)ex.shares=SH(sh);if(buy>0)ex.price=R2(buy);if(cur>0)ex.cur=R2(cur);if(r.ccy==="USD")ex.ccy="USD";delete ex.sample;
       if(r.yld===0&&!r.dpsEdited){ex.dps=0;ex.noDiv=true}
       else if(dps>0&&(r.yld>0||r.dpsEdited||!(ex.dps>0))){ex.dps=dps;ex.est=est;ex.noDiv=false;if(r.months&&!Array.isArray(ex.months))ex.months=r.months}
       n++;return}
     if(!(sh>0&&buy>0)){left.push(r);return}
-    {const nid="u"+Date.now()+"-"+i;bornAt[nid]=performance.now();stocks.push({id:nid,name:r.name,code:r.code,acct:r.acct||"",sector:r.sector,dps,est:est&&dps>0,noDiv:r.yld===0&&!dps,months:r.months||defMonths(r.code),shares:sh,price:Math.round(buy*10)/10,cur:cur>0?Math.round(cur*10)/10:0})}
+    {const nid="u"+Date.now()+"-"+i;bornAt[nid]=performance.now();stocks.push({id:nid,name:r.name,code:r.code,...(r.ccy==="USD"?{ccy:"USD"}:{}),acct:r.acct||"",sector:r.sector,dps,est:est&&dps>0,noDiv:r.yld===0&&!dps,months:r.months||defMonths(r.code),shares:SH(sh),price:R2(buy),cur:cur>0?R2(cur):0})}
     n++});
   if(n){SRC_HINT={cur:"スクショ取り込み",dps:"スクショ取り込み"};save();render()}
   if(left.length){scanRows=left;drawScan();$("scanStatus").textContent=(n?`${n}銘柄を取り込みました。`:"")+"残りの銘柄は、株数と取得単価を入れてから取り込んでください。";return}
   if(n)show("home");else $("scanStatus").textContent="取り込む銘柄にチェックを入れてください。";
 };
-$("addBtn").onclick=()=>{editId=null;setTimeout(kabuSync);$("fTitle").textContent="銘柄を追加";$("fSubmit").textContent="出勤させる";$("form").reset();$("fErr").textContent="";$("fRef").hidden=true;$("fPrev").hidden=true;lastDiv=null;setMonths([6,12]);show("add");$("fName").focus()};
+$("addBtn").onclick=()=>{editId=null;setTimeout(kabuSync);$("fTitle").textContent="銘柄を追加";$("fSubmit").textContent="出勤させる";$("form").reset();$("fErr").textContent="";$("fRef").hidden=true;$("fPrev").hidden=true;lastDiv=null;setMonths([6,12]);ccySync();show("add");$("fName").focus()};
 function resetAllBtn(){const w=$("resetWrap");w.hidden=!stocks.length;w.innerHTML='<button class="btn danger" id="resetBtn" type="button">すべて初期化</button>';$("resetBtn").onclick=()=>{w.innerHTML='<span>登録した銘柄をすべて消しますか？</span><button class="btn danger" id="rYes" type="button">消す</button><button class="btn ghost" id="rNo" type="button">やめる</button>';$("rYes").onclick=()=>{stocks=[];sales=[];recv=[];hist={};save();saveSales();saveRecv();try{localStorage.removeItem(HKEY)}catch(e){}render()};$("rNo").onclick=resetAllBtn}}
 $("clearSample").onclick=()=>{stocks=stocks.filter(s=>!s.sample);save();render()};
 const sel=$("fSector");Object.entries(SECTORS).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;sel.appendChild(o)});
@@ -2030,15 +2134,15 @@ function drawSug(){
   sug.innerHTML="";sug.hidden=!hits.length;
   hits.forEach((x,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.setAttribute("aria-selected",i===hi);
     const y=x.d&&x.p?`<span class="y">利回り ${(x.d/x.p*100).toFixed(2)}%</span>`:"";
-    li.innerHTML=`<span><span class="c">${x.code}</span> ${esc(x.name)}<br><span class="s">${SECTORS[x.sector].label}</span></span>${y}`;
+    li.innerHTML=`<span><span class="c">${x.code}</span> ${esc(x.name)}<br><span class="s">${SECTORS[x.sector].label}${x.ccy==="USD"?" ・ 米国":""}</span></span>${y}`;
     li.addEventListener("mousedown",e=>{e.preventDefault();pick(x)});sug.appendChild(li)});
 }
 function pick(x){
-  $("fName").value=x.name;$("fCode").value=x.code;sel.value=x.sector;hits=[];drawSug();kabuSync();
-  if(x.d!=null){$("fDps").value=x.d;lastDiv="dps"}if(x.p!=null){$("fPrice").value=x.p;$("fCur").value=x.p}setMonths(defMonths(x.code));syncDiv();
+  $("fName").value=x.name;$("fCode").value=x.code;sel.value=x.sector;$("fCcy").value=x.ccy||"JPY";hits=[];drawSug();kabuSync();ccySync();
+  if(x.d!=null){$("fDps").value=x.d;lastDiv="dps"}if(x.p!=null){$("fPrice").value=x.p;$("fCur").value=x.p}setMonths(x.m||defMonths(x.code));syncDiv();
   const r=$("fRef");r.hidden=false;
   if(x.d!=null||x.p!=null)r.textContent="11月上旬の参考値を入れました"+(x.d&&x.p?`（配当利回り ${(x.d/x.p*100).toFixed(2)}%）`:"")+"。実際に買った値段に直してください。";
-  else r.textContent="株数と買った株価、それに配当利回りを入れてください。";
+  else r.textContent=(x.m?`配当の月（${x.m.length>=12?"毎月":x.m.join("・")+"月"}）は目安を入れました。`:"")+"株数と買った株価、それに配当利回りを入れてください。";
   $("fShares").focus();
 }
 let lastDiv=null;
@@ -2047,7 +2151,7 @@ function syncDiv(){
   if(base>0&&lastDiv==="yield"&&y.value!=="")d.value=Math.round(base*(+y.value)/100*100)/100;
   if(base>0&&lastDiv==="dps"&&d.value!=="")y.value=((+d.value)/base*100).toFixed(2);
   const pv=$("fPrev"),dps=+d.value;
-  if(p>0&&d.value!==""){pv.hidden=false;pv.textContent=`取得単価ベースの利回り ${(dps/p*100).toFixed(2)}%`+(sh>0?` ・ 年間の配当（予想） ${yen(Math.round(sh*dps))} ・ 社員${crewCount(sh*p)}人`:"")}else pv.hidden=true;
+  if(p>0&&d.value!==""){pv.hidden=false;const fx=$("fCcy").value==="USD"?usdRate():1;pv.textContent=`取得単価ベースの利回り ${(dps/p*100).toFixed(2)}%`+(sh>0?` ・ 年間の配当（予想・税引前） ${yen(Math.round(sh*dps*fx))}${fx>1?`（${usd(sh*dps)}）`:""} ・ 社員${crewCount(sh*p*fx)}人`:"")}else pv.hidden=true;
 }
 $("fYield").addEventListener("input",()=>{lastDiv="yield";syncDiv()});
 $("fDps").addEventListener("input",()=>{lastDiv="dps";syncDiv()});
@@ -2062,21 +2166,24 @@ $("fName").addEventListener("keydown",e=>{
 });
 $("fName").addEventListener("blur",()=>setTimeout(()=>{hits=[];drawSug()},150));
 $("fCode").addEventListener("input",kabuSync);
+$("fCode").addEventListener("change",e=>{const c=codeCcy(e.target.value);if(e.target.value.trim()&&$("fCcy").value!==c){$("fCcy").value=c;ccySync()}});
 $("fCode").addEventListener("input",e=>{const x=LIST.find(s=>norm(s.code)===norm(e.target.value));if(x)pick(x)});
 $("form").addEventListener("submit",e=>{
   e.preventDefault();
   const name=$("fName").value.trim(),shares=+$("fShares").value,dps=+$("fDps").value,price=+$("fPrice").value;
   if(!name)return $("fErr").textContent="会社名を入れてください。";
-  if(!(shares>0))return $("fErr").textContent="株数は1以上の数字で入れてください。";
+  const ccy=$("fCcy").value==="USD"?"USD":"JPY";
+  if(!(shares>0))return $("fErr").textContent="株数は0より大きい数字で入れてください。";
+  if(ccy==="JPY"&&!Number.isInteger(shares))return $("fErr").textContent="日本株の株数は整数で入れてください（小数は米国株・米国ETFだけです）。";
   if(name.length>60)return $("fErr").textContent="会社名は60文字以内で入れてください。";
   if(shares>1e9||price>1e8||dps>1e7)return $("fErr").textContent="数字が大きすぎます。入力を確かめてください。";
   if(!(price>0))return $("fErr").textContent="買った株価を入れてください（社員の人数を決めるのに使います）。";
   if(!(dps>=0)||$("fDps").value==="")return $("fErr").textContent="配当利回りを入れてください（iSPEEDの銘柄画面に出ています）。";
-  const codeIn=$("fCode").value.trim().normalize("NFKC").toUpperCase();if(codeIn&&!/^[0-9][0-9A-Z]{3,4}$/.test(codeIn))return $("fErr").textContent="銘柄コードは4〜5桁の英数字で入れてください（例：7203、285A）。わからなければ空欄でOKです。";
+  const codeIn=$("fCode").value.trim().normalize("NFKC").toUpperCase();if(codeIn&&!JP_CODE.test(codeIn)&&!US_CODE.test(codeIn))return $("fErr").textContent="銘柄コードは4〜5桁の英数字（例：7203、285A）か、米国株のティッカー（例：KO、VYM）で入れてください。わからなければ空欄でOKです。";
   if(!editId&&stocks.some(s=>sameStock(s,{code:$("fCode").value.trim(),name})&&acctOf(s)===$("fAcct").value))return $("fErr").textContent="この銘柄はもう登録されています。一覧から会社を開いて、株数をタップして直してください。";
   if(!selMonths.length)return $("fErr").textContent="配当が入る月を1つ以上選んでください。";
   const cur=+$("fCur").value;
-  const data={name,code:codeIn,sector:sel.value,shares,dps,price:price>0?price:0,cur:cur>0?cur:0,months:selMonths.slice(),est:false,noDiv:dps===0,acct:$("fAcct").value};
+  const data={name,code:codeIn,ccy,sector:sel.value,shares:ccy==="USD"?Math.round(shares*1e4)/1e4:shares,dps,price:price>0?price:0,cur:cur>0?cur:0,months:selMonths.slice(),est:false,noDiv:dps===0,acct:$("fAcct").value};
   if(editId){const s=stocks.find(x=>x.id===editId);if(s){Object.assign(s,data);delete s.sample}save();render();const id=editId;editId=null;openDetail(id);return}
   {const nid="u"+Date.now();stocks.push({id:nid,...data});bornAt[nid]=performance.now()}
   save();render();show("home");
