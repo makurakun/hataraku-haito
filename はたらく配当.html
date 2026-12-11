@@ -28,7 +28,15 @@
   color-scheme:light;
 }
 [hidden]{display:none!important}
-.ocrbar{height:10px;border-radius:6px;background:var(--line,#E6E5DA);overflow:hidden}.ocrbar i{display:block;height:100%;width:0;background:var(--pri,#397653);transition:width .3s}
+.tyield{margin:0 0 4px;font-size:.78rem;line-height:1.5;opacity:.95}.tyield b{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.16);font-size:.9rem;font-variant-numeric:tabular-nums}.tyield span{opacity:.8}
+.gauge{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line,#E6E5DA);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.gauge .gtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.85rem}.gauge .gtop b{font-size:1.15rem;font-variant-numeric:tabular-nums;color:var(--pri,#397653)}
+.ocrbar{height:16px;border-radius:9px;background:var(--line,#E6E5DA);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.ocrbar i{display:block;position:relative;height:100%;width:0;border-radius:9px;background:repeating-linear-gradient(-45deg,#397653 0 8px,#4f9470 8px 16px);background-size:22.6px 22.6px;animation:gstripe .7s linear infinite;transition:width .4s ease}
+.ocrbar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:14px;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55))}
+.gauge.ok .ocrbar i{background:#D9A83D;animation:none}.gauge.ok .gtop b{color:#b8862a}
+@keyframes gstripe{to{background-position:22.6px 0}}
+@media (prefers-reduced-motion:reduce){.ocrbar i{animation:none}}
 html,body{background:var(--bg);color:var(--fg)}
 body{font-family:var(--body);font-weight:500;font-size:16px;line-height:1.65;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px}
 .app{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
@@ -227,7 +235,7 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
 
     <div class="annual">
       <canvas id="coinIcon" width="132" height="132" aria-hidden="true"></canvas>
-      <div><div class="lbl">年間予想配当金（税引前・予想）</div><div class="huge num" id="tAnnual">0円</div><div class="note">登録した株数と1株配当から計算した目安です</div><div id="goalBox" hidden><div class="goalbar"><i id="goalFill"></i></div><div class="note" id="goalTxt" style="color:var(--fg)"></div></div></div>
+      <div><div class="lbl">年間予想配当金（税引前・予想）</div><div class="huge num" id="tAnnual">0円</div><div class="tyield" id="tYield" hidden></div><div class="note">登録した株数と1株配当から計算した目安です</div><div id="goalBox" hidden><div class="goalbar"><i id="goalFill"></i></div><div class="note" id="goalTxt" style="color:var(--fg)"></div></div></div>
     </div>
     <button class="btn" id="quickBtn" type="button" hidden>今の株価をまとめて更新する</button>
 
@@ -369,7 +377,8 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
     <div class="bar"><button class="back" id="scanBack" type="button">‹ 戻る</button></div>
     <h1>証券会社のデータから取り込む</h1>
     <div id="scanRes" style="display:flex;flex-direction:column;gap:10px;scroll-margin-top:70px">
-    <p class="note" id="scanStatus" aria-live="polite" style="color:var(--fg)"></p>
+    <div class="gauge" id="ocrBar" hidden><div class="gtop"><span id="gLab">読み取り中…</span><b id="gPct">0%</b></div><div class="ocrbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="読み取りの進み具合"><i id="ocrFill"></i></div></div>
+<p class="note" id="scanStatus" aria-live="polite" style="color:var(--fg)"></p>
     <h2 id="scanResTitle" hidden>読み取った銘柄</h2>
     <div class="list" id="scanList"></div>
     <button class="btn" id="scanImport" type="button" style="position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.18)" hidden>チェックした銘柄を取り込む</button>
@@ -380,7 +389,6 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
       <p class="note">読み取りミスが出ることがあります。取り込む前に、株数・取得単価・現在値を画面と見比べて直してください。</p>
       <div class="scanacts"><label class="btn pick" for="scanFile">画像を選ぶ</label><button class="btn ghost" id="scanStop" type="button" hidden>読み取りをやめる</button></div>
       <input type="file" id="scanFile" accept="image/png,image/jpeg,image/webp" multiple class="vh">
-      <div class="ocrbar" id="ocrBar" hidden><i id="ocrFill"></i></div>
     </div>
     <div class="cell" style="display:flex;flex-direction:column;gap:10px">
       <h2>CSVファイルから取り込む</h2>
@@ -793,6 +801,7 @@ function cleanCfg(o){o=o||{};const per=Math.round(+o.perYen),mx=Math.round(+o.ma
 let CFG=CFG_DEF;try{CFG=cleanCfg(JSON.parse(localStorage.getItem(CFG_KEY)))}catch(e){CFG=cleanCfg()}
 function crewCount(amount){return amount>0?Math.min(CFG.max,Math.max(1,Math.ceil(amount/CFG.perYen))):0}
 const workersOf=s=>s.price>0?crewCount(investOf(s)):1;
+const manYen2=v=>v>=10000?(Math.round(v/1000)/10).toLocaleString("ja-JP")+"万円":yen(Math.round(v));
 const manYen=v=>v>=10000&&v%10000===0?(v/10000).toLocaleString("ja-JP")+"万円":yen(v);
 function circle(c,cx,cy,r,col){for(let y=-r;y<=r;y++){const w=Math.round(Math.sqrt(r*r-y*y));R(c,cx-w,cy+y,w*2,1,col)}}
 
@@ -1405,6 +1414,7 @@ function render(){
   const total=stocks.reduce((a,s)=>a+annual(s),0);
   $("tAnnual").textContent=yen(total);renderGoal(total);$("quickBtn").hidden=!stocks.length;
   const TT=totals();$("tValue").textContent=stocks.length?yen(Math.round(TT.value)):"—";
+  {const ty=$("tYield");ty.hidden=!(TT.cost>0&&total>0);if(!ty.hidden)ty.innerHTML=`<b>利回り ${(total/TT.cost*100).toFixed(2)}%</b><span>入れたお金 ${esc(manYen2(TT.cost))} に対して`+(TT.value>0&&Math.abs(TT.value-TT.cost)>1?` ・ 今の評価額だと ${(total/TT.value*100).toFixed(2)}%`:"")+"</span>"}
   setGain($("tGain"),$("tGainPct"),TT,"mid");saveHist(TT);renderGrowth();
   const mm=monthly(),now=new Date().getMonth()+1;let nx=null;
   for(let i=0;i<12;i++){const k=(now-1+i)%12+1,a=mm[k].reduce((x,y)=>x+y.amt,0);if(a>0){nx=[k,a];break}}
@@ -2062,40 +2072,49 @@ function mergeOcr(all,rows){const F=["shares","buy","cur","value","gain","yield"
     const clash=(a,b)=>["shares","buy"].some(k=>a[k]!=null&&b[k]!=null&&Math.abs(a[k]-b[k])>Math.max(.011,Math.abs(a[k])*.001));
     const t=same.find(a=>!clash(a,r));if(!t){all.push({...r});return}
     if(cnt(r)>cnt(t)){F.forEach(k=>{if(r[k]!=null)t[k]=r[k]})}else F.forEach(k=>{if(t[k]==null&&r[k]!=null)t[k]=r[k]})});return all}
-async function ocrImport(files){const st=$("scanStatus"),bar=$("ocrBar"),fill=$("ocrFill");scanCtl=new AbortController();const sig=scanCtl.signal;
-  $("scanStop").hidden=false;$("scanList").innerHTML="";$("scanImport").hidden=true;bar.hidden=false;fill.style.width="2%";let all=[];
+/* 読み取りの進み具合ゲージ。進み具合がわからないときは、目安の時間に合わせてゆっくり伸ばす */
+const Gauge={p:0,tm:null,hideT:null,
+  show(label){clearTimeout(this.hideT);this.stop();const g=$("ocrBar");g.hidden=false;g.classList.remove("ok");this.p=0;this.set(2,label);requestAnimationFrame(()=>g.scrollIntoView({behavior:"smooth",block:"nearest"}))},
+  set(p,label){this.p=Math.max(this.p,Math.min(100,p));$("ocrFill").style.width=this.p+"%";$("gPct").textContent=Math.floor(this.p)+"%";$("ocrBar").querySelector(".ocrbar").setAttribute("aria-valuenow",Math.floor(this.p));if(label)$("gLab").textContent=label},
+  creep(to,sec,label){this.stop();const from=this.p,t0=Date.now();if(label)this.set(from,label);this.tm=setInterval(()=>{this.set(from+(to-from)*(1-Math.exp(-(Date.now()-t0)/1000/sec)))},200)},
+  stop(){clearInterval(this.tm);this.tm=null},
+  done(label){this.stop();this.set(100,label||"読み取り完了！");$("ocrBar").classList.add("ok");this.hideT=setTimeout(()=>{$("ocrBar").hidden=true},2500)},
+  fail(){this.stop();$("ocrBar").hidden=true}};
+async function ocrImport(files){const st=$("scanStatus");scanCtl=new AbortController();const sig=scanCtl.signal;
+  $("scanStop").hidden=false;$("scanList").innerHTML="";$("scanImport").hidden=true;Gauge.show("準備中…");let all=[],okG=false;
   try{st.textContent=ocrPool||window.__OCR_TEST?"読み取りの準備をしています…":"読み取り用のデータを準備しています（初回だけ約6MBのダウンロード。2回目からはすぐ始まります）…";
-    ocrProg=(s,p)=>{if(/load|init/.test(s))fill.style.width=Math.round(5+p*25)+"%"};
+    Gauge.creep(25,8,"読み取りの準備中…");ocrProg=(s,p)=>{if(/load|init/.test(s))Gauge.set(5+p*25)};
     let o;try{o=await getOcr()}catch(e){throw new Error("prep")}
-    let done=0,jobs=0;const total=files.length*3;st.textContent=`${files.length}枚を読み取り中…`;
-    ocrProg=(s,p)=>{if(/recogn/.test(s)&&p>=1){jobs=Math.min(total,jobs+1);fill.style.width=Math.round(30+70*jobs/total)+"%"}};
-    const res=await Promise.all(files.map(async f=>{const img=await imgToCanvas(f);if(sig.aborted)throw new Error("stop");const r=await ocrOne(o,img);done++;st.textContent=`${done}/${files.length}枚を読み取りました…`;return r}));
+    let done=0,jobs=0;const total=files.length*3;st.textContent=`${files.length}枚を読み取り中…`;Gauge.stop();Gauge.set(30,`${files.length}枚を読み取り中…`);Gauge.creep(95,12*files.length);
+    ocrProg=(s,p)=>{if(/recogn/.test(s)&&p>=1){jobs=Math.min(total,jobs+1);Gauge.set(30+65*jobs/total)}};
+    const res=await Promise.all(files.map(async f=>{const img=await imgToCanvas(f);if(sig.aborted)throw new Error("stop");const r=await ocrOne(o,img);done++;st.textContent=`${done}/${files.length}枚を読み取りました…`;Gauge.set(30+65*done/files.length,`${done}/${files.length}枚 読み取り済み`);return r}));
     if(sig.aborted)throw new Error("stop");res.forEach(rows=>mergeOcr(all,rows))
-    SRC_HINT={};scanRows=prepRows(assignLegacy(mergeRows(all.map(normRow).filter(Boolean))));drawScan();fill.style.width="100%";
+    SRC_HINT={};scanRows=prepRows(assignLegacy(mergeRows(all.map(normRow).filter(Boolean))));drawScan();okG=true;Gauge.done(scanRows.length?`読み取り完了！ ${scanRows.length}銘柄`:"読み取り完了");
     const miss=scanRows.filter(r=>!r.shares||!r.cur).length;
     st.textContent=scanRows.length?`${scanRows.length}銘柄を見つけました。読み取りミスがあるかもしれないので、数字を画面と見比べて直してから取り込んでください。${miss?`（${miss}銘柄は数字の一部が読めませんでした。空いている欄を入れてください）`:""}配当は候補リストにある銘柄だけ自動で入ります。`:"日本の個別株が見つかりませんでした。保有株の一覧が写った画面で試すか、CSVでの取り込みを使ってください。"}
   catch(e){st.textContent=e&&e.message==="stop"?"読み取りをやめました。":e&&e.message==="prep"?"読み取り用のデータを読み込めませんでした。ネットにつながっているか確かめてください。Claudeアプリやファイルアプリの「プレビュー」で開いているとダウンロードできないので、SafariやChromeなどのブラウザで開いてください。":"画像を読み取れませんでした。別のスクリーンショットで試してください。"}
-  finally{$("scanStop").hidden=true;scanCtl=null;ocrProg=null;setTimeout(()=>{bar.hidden=true},800)}}
+  finally{$("scanStop").hidden=true;scanCtl=null;ocrProg=null;if(!okG)Gauge.fail()}}
 /* 取り込み画面を開いた時点で読み取りの準備を始めておく */
 try{$("scanBtn").addEventListener("click",ocrWarm);const pk=document.querySelector('label[for="scanFile"]');if(pk)pk.addEventListener("pointerdown",ocrWarm)}catch(e){}
 $("scanFile").onchange=async e=>{
   if(!sampleFn){const fs=[...e.target.files].slice(0,10);e.target.value="";if(fs.length)ocrImport(fs);return}const files=[...e.target.files].slice(0,sampleLim.images.maxCount);e.target.value="";if(!files.length)return;
   scanCtl=new AbortController();$("scanStatus").textContent=`${files.length}枚を読み取り中…（30秒〜1分ほどかかります）`;
-  $("scanStop").hidden=false;$("scanList").innerHTML="";$("scanImport").hidden=true;
+  $("scanStop").hidden=false;$("scanList").innerHTML="";$("scanImport").hidden=true;let okG=false;
+  Gauge.show(`${files.length}枚を読み取り中…`);Gauge.creep(70,10+5*files.length);
   try{
     SRC_HINT={};
-    const r=await sampleFn.json(SCAN_PROMPT,{images:files,signal:scanCtl.signal});
+    const r=await sampleFn.json(SCAN_PROMPT,{images:files,signal:scanCtl.signal});Gauge.stop();Gauge.set(72,"銘柄を整理中…");
     const arr=Array.isArray(r)?r:(r&&Array.isArray(r.stocks)?r.stocks:[]);
     scanRows=prepRows(assignLegacy(mergeRows(arr.map(normRow).filter(Boolean))));
     const need=scanRows.filter(r=>!r.dps&&r.yld==null);let estNote="";
-    if(need.length){$("scanStatus").textContent=`${scanRows.length}銘柄を見つけました。続けて配当を調べています…`;drawScan();
+    if(need.length){$("scanStatus").textContent=`${scanRows.length}銘柄を見つけました。続けて配当を調べています…`;drawScan();Gauge.creep(97,20,"配当を調べ中…");
       try{const est=await estimateDivs(need,scanCtl.signal);need.forEach(r=>{const e=matchEst(est,r),d=numOf(e&&e.dps);if(d>0){r.dps=d;r.est=true;const ms=cleanMonths(e.months);if(ms.length)r.months=ms}});
         const miss=need.filter(r=>!r.dps).length;if(miss)estNote=`（${miss}銘柄は配当がわかりませんでした。「1株配当」に入れてください）`}
       catch(err){if(err&&err.code==="cancelled")throw err;estNote="（配当の自動入力に失敗しました："+scanErr(err)+"）"}}
     $("scanStatus").textContent=scanRows.length?`${scanRows.length}銘柄を見つけました。数字を確かめて、違うところは直してから取り込んでください。${estNote}`:"日本の個別株が見つかりませんでした。保有株の一覧が写った画面で試してください。";
-    drawScan();
+    drawScan();okG=true;Gauge.done(scanRows.length?`読み取り完了！ ${scanRows.length}銘柄`:"読み取り完了");
   }catch(err){$("scanStatus").textContent=scanErr(err)}
-  finally{$("scanStop").hidden=true;scanCtl=null}
+  finally{$("scanStop").hidden=true;scanCtl=null;if(!okG)Gauge.fail()}
 };
 $("scanImport").onclick=()=>{
   let n=0;const left=[];const icl=new Set();
