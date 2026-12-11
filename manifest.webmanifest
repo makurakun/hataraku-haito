@@ -1,0 +1,16 @@
+{
+  "name": "はたらく配当",
+  "short_name": "はたらく配当",
+  "description": "保有株の会社が建物になって街に並び、動物の社員が働く配当管理アプリ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F2E8",
+  "theme_color": "#F6F2E8",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
