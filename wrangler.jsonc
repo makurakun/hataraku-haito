@@ -1,0 +1,8 @@
+// Cloudflare Workers で、このリポジトリのファイルをそのままウェブ公開するための設定
+{
+  "name": "hataraku-haito",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./"
+  }
+}
