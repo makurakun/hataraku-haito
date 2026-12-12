@@ -2,7 +2,7 @@
 
 保有株の会社が建物になって街に並び、動物の社員が働く配当管理アプリです。日本株・米国株・ETFに対応しています。
 
-**アプリを開く：https://hataraku-haito.hataraku-haito.workers.dev/**
+**アプリを開く：https://hataraku-haito.xeno-ai.workers.dev/**
 
 （以前の https://makurakun.github.io/hataraku-haito/ でも引き続き開けますが、引っ越しの案内が出ます。データはバックアップ→読み込みで移してください）
 

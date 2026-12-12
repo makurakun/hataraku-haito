@@ -2244,7 +2244,7 @@ if(reduce)setInterval(()=>frame(performance.now()),1000);
 /* ウェブ版だけ、電波がなくても開けるようにする。Claudeの中では使わない */
 const WEB_HOST=/(\.github\.io|\.pages\.dev|\.workers\.dev)$/.test(location.hostname);
 /* 引っ越し先。空のあいだは何も表示しない */
-const MOVED_TO="https://hataraku-haito.hataraku-haito.workers.dev/";
+const MOVED_TO="https://hataraku-haito.xeno-ai.workers.dev/";
 if(MOVED_TO&&/\.github\.io$/.test(location.hostname)){const d=document.createElement("div");d.className="cell";d.style.cssText="margin:0 0 12px;border:2px solid #D9A83D;background:#fff8e6";
   d.innerHTML=`<h2 style="margin:0 0 6px">アプリの場所が変わりました</h2><p class="note" style="color:var(--fg);margin:0 0 8px">これからは新しいURLで使ってください。データは自動では移らないので、<b>先にこの画面の「設定・バックアップ」でバックアップを保存</b>してから、新しいURLの「設定・バックアップ」で読み込んでください。</p><a class="linkbtn" href="${MOVED_TO}" rel="noopener"><span>新しいURLを開く</span><span>↗</span></a>`;
   $("home").insertBefore(d,$("home").firstElementChild?.nextElementSibling||null)}
