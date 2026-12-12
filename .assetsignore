@@ -5,3 +5,6 @@ node_modules
 wrangler.jsonc
 README.md
 .nojekyll
+.wrangler
+.gitignore
+_headers
