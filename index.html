@@ -2242,7 +2242,7 @@ document.querySelectorAll(".bottom-nav button").forEach(b=>b.addEventListener("c
 render();requestAnimationFrame(frame);
 if(reduce)setInterval(()=>frame(performance.now()),1000);
 /* ウェブ版だけ、電波がなくても開けるようにする。Claudeの中では使わない */
-const WEB_HOST=/(\.github\.io|\.pages\.dev)$/.test(location.hostname);
+const WEB_HOST=/(\.github\.io|\.pages\.dev|\.workers\.dev)$/.test(location.hostname);
 /* 引っ越し先。空のあいだは何も表示しない */
 const MOVED_TO="";
 if(MOVED_TO&&/\.github\.io$/.test(location.hostname)){const d=document.createElement("div");d.className="cell";d.style.cssText="margin:0 0 12px;border:2px solid #D9A83D;background:#fff8e6";
