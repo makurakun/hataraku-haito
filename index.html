@@ -493,7 +493,7 @@ textarea{font:inherit;font-size:.8rem;color:var(--fg);background:var(--panel);bo
     <div class="cell"><h2>データの保存について</h2><ul><li>登録したデータと写真は、この端末のブラウザの中だけに保存されます。運営者のサーバーには送られません。</li><li>ブラウザのデータを消すと、このアプリのデータも消えます。「設定・バックアップ」から定期的に保存してください。</li></ul></div>
     <div class="cell"><h2>外部サービスの利用について</h2><ul><li>このアプリはClaudeがなくても使えます。スクショとCSVの読み取りは端末の中だけで行い、画像やデータはどこにも送りません（スクショ読み取りは、初回だけ読み取り用のプログラムとデータ約6MBをjsDelivrという配布サイトからダウンロードします）。</li><li>Claudeの中で開いたときは、スクショの読み取りをClaudeが行い、「配当をClaudeに調べてもらう」も使えます。これらを使ったときだけ、選んだ画像や銘柄名がClaude（Anthropic社のAI）に送られ、あなたのClaudeの利用枠を使います。口座番号や氏名が写った画像は選ばないでください。</li><li>読み取り結果や推定には誤りが含まれることがあります。取り込む前に必ず数字を確認してください。</li></ul></div>
     <div class="cell"><h2>利用規約（試験運用版）</h2><ul><li>本アプリは現状のまま提供され、表示内容の正確性・完全性を保証しません。</li><li>本アプリの利用によって生じた損失について、提供者は責任を負いません。</li><li>本アプリを不正な目的に使ったり、第三者の権利を侵害する画像を読み込んだりしないでください。</li><li>内容は予告なく変更することがあります。</li></ul></div>
-    <div class="cell"><h2>プライバシーポリシー（試験運用版）</h2><ul><li>本アプリは、氏名・メールアドレスなどの個人情報を集めません。</li><li>保有銘柄などの入力データは端末内にだけ保存し、提供者が受け取ることはありません。</li><li>外部サービス（Claude）に送られる情報の扱いは、Anthropic社の規約に従います。</li><li>ウェブ版（GitHub Pages）は、GitHub社のサーバーから配信しています。ページを開いたときのアクセス記録（IPアドレスなど）の扱いは、GitHub社の規約に従います。入力したデータがGitHubに送られることはありません。</li></ul></div>
+    <div class="cell"><h2>プライバシーポリシー（試験運用版）</h2><ul><li>本アプリは、氏名・メールアドレスなどの個人情報を集めません。</li><li>保有銘柄などの入力データは端末内にだけ保存し、提供者が受け取ることはありません。</li><li>外部サービス（Claude）に送られる情報の扱いは、Anthropic社の規約に従います。</li><li>ウェブ版は、Cloudflare社（以前はGitHub社）のサーバーから配信しています。ページを開いたときのアクセス記録（IPアドレスなど）の扱いは、各社の規約に従います。</li><li>ウェブ版では、何人に使われているかを知るために Cloudflare Web Analytics を使っています。Cookieは使わず、開いたページ・国・端末やブラウザの種類などを、個人を特定しない集計として見るだけです。</li><li>文字の表示のため、Google Fonts（Google社）からフォントを読み込みます。</li><li>どの場合も、入力した銘柄・株数・金額などのデータが送られることはありません。</li></ul></div>
   </section>
 
   <!-- 売却 -->
@@ -2241,8 +2241,14 @@ function celebrate(amount){document.querySelector('.growth-toast')?.remove();con
 document.querySelectorAll(".bottom-nav button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.screen===curScreen)return;if(b.dataset.target)$(b.dataset.target).click();else show("home")}));
 render();requestAnimationFrame(frame);
 if(reduce)setInterval(()=>frame(performance.now()),1000);
-/* ウェブ版（GitHub Pages）だけ、電波がなくても開けるようにする。Claudeの中では使わない */
-if("serviceWorker" in navigator&&location.protocol==="https:"&&/\.github\.io$/.test(location.hostname))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+/* ウェブ版だけ、電波がなくても開けるようにする。Claudeの中では使わない */
+const WEB_HOST=/(\.github\.io|\.pages\.dev)$/.test(location.hostname);
+/* 引っ越し先。空のあいだは何も表示しない */
+const MOVED_TO="";
+if(MOVED_TO&&/\.github\.io$/.test(location.hostname)){const d=document.createElement("div");d.className="cell";d.style.cssText="margin:0 0 12px;border:2px solid #D9A83D;background:#fff8e6";
+  d.innerHTML=`<h2 style="margin:0 0 6px">アプリの場所が変わりました</h2><p class="note" style="color:var(--fg);margin:0 0 8px">これからは新しいURLで使ってください。データは自動では移らないので、<b>先にこの画面の「設定・バックアップ」でバックアップを保存</b>してから、新しいURLの「設定・バックアップ」で読み込んでください。</p><a class="linkbtn" href="${MOVED_TO}" rel="noopener"><span>新しいURLを開く</span><span>↗</span></a>`;
+  $("home").insertBefore(d,$("home").firstElementChild?.nextElementSibling||null)}
+if("serviceWorker" in navigator&&location.protocol==="https:"&&WEB_HOST)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 
 </body>
