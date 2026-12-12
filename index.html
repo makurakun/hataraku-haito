@@ -2248,6 +2248,8 @@ const MOVED_TO="https://hataraku-haito.xeno-ai.workers.dev/";
 if(MOVED_TO&&/\.github\.io$/.test(location.hostname)){const d=document.createElement("div");d.className="cell";d.style.cssText="margin:0 0 12px;border:2px solid #D9A83D;background:#fff8e6";
   d.innerHTML=`<h2 style="margin:0 0 6px">アプリの場所が変わりました</h2><p class="note" style="color:var(--fg);margin:0 0 8px">これからは新しいURLで使ってください。データは自動では移らないので、<b>先にこの画面の「設定・バックアップ」でバックアップを保存</b>してから、新しいURLの「設定・バックアップ」で読み込んでください。</p><a class="linkbtn" href="${MOVED_TO}" rel="noopener"><span>新しいURLを開く</span><span>↗</span></a>`;
   $("home").insertBefore(d,$("home").firstElementChild?.nextElementSibling||null)}
+/* アクセス数を数える（Cloudflare Web Analytics。Cookieなし・個人を特定しない）。公開しているウェブ版だけで読み込む */
+if(location.hostname==="hataraku-haito.xeno-ai.workers.dev"){const b=document.createElement("script");b.defer=true;b.src="https://static.cloudflareinsights.com/beacon.min.js";b.setAttribute("data-cf-beacon",'{"token": "3a12e1538b1944ebad9c37362d61c7d3"}');document.head.appendChild(b)}
 if("serviceWorker" in navigator&&location.protocol==="https:"&&WEB_HOST)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 
