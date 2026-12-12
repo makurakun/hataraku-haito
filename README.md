@@ -15,3 +15,4 @@
 - `index.html` … アプリ本体（1ファイル）
 - `manifest.webmanifest`・`sw.js`・`icons/` … ホーム画面への追加と、電波がないときに開くための設定
 - `wrangler.jsonc`・`.assetsignore` … Cloudflare Workers で公開するための設定（main に入れると自動で公開）
+- `_headers` … 安全のための設定（他のサイトへの埋め込みを禁止するなど）
