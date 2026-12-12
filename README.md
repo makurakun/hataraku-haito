@@ -2,7 +2,9 @@
 
 保有株の会社が建物になって街に並び、動物の社員が働く配当管理アプリです。日本株・米国株・ETFに対応しています。
 
-**アプリを開く：https://makurakun.github.io/hataraku-haito/**
+**アプリを開く：https://hataraku-haito.makurakun699.workers.dev/**
+
+（以前の https://makurakun.github.io/hataraku-haito/ は引っ越しの案内だけ表示します。データはバックアップ→読み込みで移してください）
 
 - スマホのブラウザで開き、「ホーム画面に追加」するとアプリのように使えます（電波がなくても開けます）。
 - 入力したデータは、その端末のブラウザの中だけに保存されます。どこにも送られません。定期的に「設定・バックアップ」から保存してください。
@@ -12,3 +14,4 @@
 
 - `index.html` … アプリ本体（1ファイル）
 - `manifest.webmanifest`・`sw.js`・`icons/` … ホーム画面への追加と、電波がないときに開くための設定
+- `wrangler.jsonc`・`.assetsignore` … Cloudflare Workers で公開するための設定（main に入れると自動で公開）
